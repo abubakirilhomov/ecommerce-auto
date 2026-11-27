@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Avto Market — iOS Auto Marketplace &amp; PWA</title>
+
+  <!-- Dynamic PWA Theme Color (syncs with iOS Light / Dark Mode) -->
+  <meta id="meta-theme-color" name="theme-color" content="#000000" />
+  <meta name="description" content="iOS-styled car marketplace built with DaisyUI, GSAP animations, and Progressive Web App (PWA) support." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Avto Market" />
+
+  <!-- Inline PWA Manifest injected cleanly via JS -->
+  <link id="pwa-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Avto%20Market%22%7D" />
+
+  <!-- DaisyUI + Tailwind CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: [
+              '-apple-system',
+              'BlinkMacSystemFont',
+              '"SF Pro Display"',
+              '"SF Pro Text"',
+              'Inter',
+              'system-ui',
+              'sans-serif'
+            ]
+          },
+          borderRadius: {
+            'ios-xs': '10px',
+            'ios-sm': '14px',
+            'ios-md': '18px',
+            'ios-lg': '22px',
+            'ios-xl': '26px',
+            'ios-2xl': '32px'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Navbar -->
+  <header class="ios-frosted-nav sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-2xl bg-[#007AFF] dark:bg-[#0A84FF] text-white flex items-center justify-center font-extrabold text-sm shadow-md">
+          AM
+        </div>
+        <div>
+          <span class="font-extrabold text-base sm:text-lg tracking-tight block leading-none">Avto Market</span>
+          <span class="text-[11px] opacity-60 hidden sm:inline">Uzbekistan Auto Marketplace</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Currency Switcher (USD / UZS) -->
+        <div class="join bg-base-200 border border-base-300 rounded-full p-0.5" role="group" aria-label="Currency selector">
+          <button type="button" id="btn-currency-usd" data-currency="USD" class="btn btn-xs join-item rounded-full btn-primary">
+            USD
+          </button>
+          <button type="button" id="btn-currency-uzs" data-currency="UZS" class="btn btn-xs join-item rounded-full btn-ghost">
+            UZS
+          </button>
+        </div>
+
+        <!-- Theme Switcher -->
+        <div class="ios-segmented" role="group" aria-label="Theme switcher">
+          <div id="ios-segment-thumb" class="ios-segment-thumb"></div>
+          <button type="button" id="seg-light" class="ios-segment-btn" aria-pressed="false">Light</button>
+          <button type="button" id="seg-dark" class="ios-segment-btn" aria-pressed="true">Dark</button>
+        </div>
+
+        <button type="button" id="btn-favorites-filter" class="ios-pill-btn px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer">
+          <span>Saved</span>
+          <span id="fav-count" class="badge badge-sm badge-primary font-bold">0</span>
+        </button>
+
+        <button type="button" id="btn-open-sell" class="btn btn-primary btn-sm rounded-full">
+          + Sell Car
+        </button>
+
+        <button type="button" id="btn-open-pwa" class="btn btn-ghost btn-sm btn-circle" aria-label="PWA info">
+          PWA
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 flex-1">
+    <!-- Hero -->
+    <section class="ios-grouped-panel p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="space-y-2 max-w-2xl hero-stagger">
+        <span class="badge badge-primary badge-outline font-semibold">Verified Listings • Tashkent &amp; Regions</span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Find Your Next Car in Uzbekistan</h1>
+        <p class="text-sm sm:text-base opacity-75">
+          Browse curated hypercars, sedans, SUVs, and EVs with live USD / UZS pricing and instant dealer contact.
+        </p>
+      </div>
+      <div class="flex items-center gap-4 hero-stagger">
+        <div class="ios-inset-box px-5 py-3 text-center">
+          <div class="text-xs opacity-60">Vehicles</div>
+          <div id="stat-total-cars" class="text-2xl font-extrabold tabular-nums-price">0</div>
+        </div>
+        <button type="button" id="btn-reset-demo" class="btn btn-outline btn-sm rounded-full">
+          Reset Demo
+        </button>
+      </div>
+    </section>
+
+    <!-- Filters -->
+    <section class="ios-grouped-panel p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="cat-tab ios-pill-btn is-active px-3.5 py-1.5 text-xs cursor-pointer" data-category="All">All</button>
+        <button type="button" class="cat-tab ios-pill-btn px-3.5 py-1.5 text-xs cursor-pointer" data-category="Hypercar">Hypercar</button>
+        <button type="button" class="cat-tab ios-pill-btn px-3.5 py-1.5 text-xs cursor-pointer" data-category="Sports">Sports</button>
+        <button type="button" class="cat-tab ios-pill-btn px-3.5 py-1.5 text-xs cursor-pointer" data-category="Sedan">Sedan</button>
+        <button type="button" class="cat-tab ios-pill-btn px-3.5 py-1.5 text-xs cursor-pointer" data-category="SUV">SUV</button>
+        <button type="button" class="cat-tab ios-pill-btn px-3.5 py-1.5 text-xs cursor-pointer" data-category="Electric">Electric</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search brand, model, city, year..."
+          class="input input-bordered w-full sm:col-span-2"
+        />
+        <select id="fuel-filter" class="select select-bordered w-full">
+          <option value="all">All Fuel Types</option>
+          <option value="Petrol">Petrol</option>
+          <option value="Electric">Electric</option>
+          <option value="Hybrid">Hybrid</option>
+        </select>
+        <select id="sort-filter" class="select select-bordered w-full">
+          <option value="featured">Featured First</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="year-desc">Newest Year</option>
+          <option value="mileage-asc">Lowest Mileage</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-between text-xs opacity-70">
+        <span id="results-count">Showing 0 vehicles</span>
+        <button type="button" id="btn-reset-filters" class="link link-primary font-semibold">Reset filters</button>
+      </div>
+    </section>
+
+    <!-- Grid -->
+    <section id="cars-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></section>
+
+    <!-- Empty State -->
+    <section id="empty-state" class="hidden ios-grouped-panel p-10 text-center space-y-3">
+      <h2 class="text-xl font-bold">No vehicles found</h2>
+      <p class="text-sm opacity-70">Try adjusting your search or filter criteria.</p>
+      <button type="button" id="btn-empty-reset" class="btn btn-primary btn-sm">Show All Vehicles</button>
+    </section>
+  </main>
+
+  <!-- Car Details Modal -->
+  <dialog id="car-details-modal" class="modal">
+    <div id="details-modal-box" class="modal-box max-w-2xl p-0 overflow-hidden ios-modal-box">
+      <div id="car-details-content"></div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+      <button type="submit">close</button>
+    </form>
+  </dialog>
+
+  <!-- Sell Car Modal -->
+  <dialog id="sell-car-modal" class="modal">
+    <div id="sell-modal-box" class="modal-box max-w-xl ios-modal-box">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-extrabold text-lg">List Your Vehicle</h3>
+        <button type="button" id="btn-close-sell" class="btn btn-sm btn-circle btn-ghost">✕</button>
+      </div>
+      <form id="sell-car-form" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="new-brand" type="text" required placeholder="Brand (e.g. Porsche)" class="input input-bordered w-full" />
+          <input id="new-model" type="text" required placeholder="Model (e.g. 911 Carrera)" class="input input-bordered w-full" />
+          <input id="new-year" type="number" min="1980" max="2030" value="2025" required class="input input-bordered w-full" />
+          <input id="new-price" type="number" min="500" placeholder="Price (USD)" required class="input input-bordered w-full" />
+          <input id="new-mileage" type="number" min="0" value="0" placeholder="Mileage (km)" class="input input-bordered w-full" />
+          <select id="new-category" class="select select-bordered w-full">
+            <option value="Sedan">Sedan</option>
+            <option value="SUV">SUV</option>
+            <option value="Sports">Sports</option>
+            <option value="Hypercar">Hypercar</option>
+            <option value="Electric">Electric</option>
+          </select>
+          <select id="new-fuel" class="select select-bordered w-full">
+            <option value="Petrol">Petrol</option>
+            <option value="Electric">Electric</option>
+            <option value="Hybrid">Hybrid</option>
+          </select>
+          <input id="new-city" type="text" value="Tashkent" placeholder="City" class="input input-bordered w-full" />
+          <input id="new-transmission" type="text" value="Automatic" placeholder="Transmission" class="input input-bordered w-full" />
+          <input id="new-phone" type="tel" value="+998 88 202 5252" placeholder="Phone" class="input input-bordered w-full" />
+        </div>
+        <input id="new-image" type="url" placeholder="Image URL (https://...)" class="input input-bordered w-full" />
+        <textarea id="new-description" rows="2" placeholder="Vehicle description..." class="textarea textarea-bordered w-full"></textarea>
+        <button type="submit" class="btn btn-primary w-full">Publish Listing</button>
+      </form>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+      <button type="submit">close</button>
+    </form>
+  </dialog>
+
+  <!-- PWA Modal -->
+  <dialog id="pwa-modal" class="modal">
+    <div id="pwa-modal-box" class="modal-box ios-modal-box space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg">PWA Status</h3>
+        <button type="button" id="btn-close-pwa" class="btn btn-sm btn-circle btn-ghost">✕</button>
+      </div>
+      <div class="space-y-2 text-sm">
+        <div class="flex items-center justify-between">
+          <span class="opacity-70">Service Worker:</span>
+          <span id="sw-status-badge" class="badge badge-neutral">Checking...</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="opacity-70">Display Mode:</span>
+          <span id="pwa-display-mode" class="font-semibold">browser tab</span>
+        </div>
+      </div>
+      <button type="button" id="btn-install-pwa" class="hidden btn btn-primary w-full">Install App</button>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+      <button type="submit">close</button>
+    </form>
+  </dialog>
+
+  <!-- Toasts -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 items-end pointer-events-none"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
