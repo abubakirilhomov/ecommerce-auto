@@ -1,6 +1,6 @@
 import './styles/main.css';
 import { Router } from './core/router.js';
-import { store, setTheme, loadInitialData, toggleFavorite } from './core/store.js';
+import { store, setTheme, loadInitialData, toggleFavorite, toggleCompare } from './core/store.js';
 import { renderToContainer } from './core/component.js';
 import { eventBus } from './core/eventBus.js';
 import { authService, USER_ROLES } from './services/authService.js';
@@ -196,6 +196,48 @@ function initFavoriteDelegation() {
   });
 }
 
+/**
+ * T-114: Глобальный обработчик кликов по кнопкам «Сравнить».
+ *
+ * Один слушатель на весь document перехватывает клики по любому элементу
+ * с data-action="toggle-compare" и data-car-id.
+ *
+ * Два сценария:
+ *  1. Лимит достигнут (уже 3 авто в сравнении) → 'toast:show' в eventBus с предупреждением.
+ *  2. Всё ок → 'compare-change' в eventBus + обновление aria-атрибутов кнопки.
+ */
+function initCompareDelegation() {
+  document.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-action="toggle-compare"]');
+    if (!btn) return;
+
+    const carId = btn.dataset.carId;
+    if (!carId) return;
+
+    const result = toggleCompare(carId);
+
+    if (result.limitReached) {
+      // Лимит в 3 авто достигнут — показываем Toast-уведомление
+      eventBus.emit('toast:show', {
+        type: 'warning',
+        message: `Можно сравнивать не более ${result.compareList.length} автомобилей. Сначала уберите одно из списка.`,
+      });
+      return;
+    }
+
+    // Оповещаем шину событий: Header обновит счётчик сравнения
+    eventBus.emit('compare-change', {
+      carId,
+      added: result.added,
+      compareList: result.compareList,
+    });
+
+    // Визуальная обратная связь без перерендера страницы
+    btn.setAttribute('aria-pressed', String(result.added));
+    btn.setAttribute('aria-label', result.added ? 'Убрать из сравнения' : 'Добавить к сравнению');
+  });
+}
+
 function bootstrap() {
   setTheme(store.getState().theme);
   mountHeader(document.getElementById('app-header'));
@@ -206,6 +248,8 @@ function bootstrap() {
   // T-113: Глобальное делегирование кликов по кнопкам [data-action="toggle-favorite"].
   // Работает для ЛЮБОЙ карточки на любой странице — не нужно вешать обработчик в каждом компоненте.
   initFavoriteDelegation();
+  // T-114: делегирование кликов по кнопкам «Сравнить»
+  initCompareDelegation();
 
   const appOutlet = document.getElementById('app');
   const router = new Router(

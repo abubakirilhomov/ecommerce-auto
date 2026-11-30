@@ -138,6 +138,11 @@ class Store {
     return getCarWithDealer(carId);
   }
 
+  // T-114: метод-дубль для selectCarsByDealer
+  getCarsByDealer(dealerId) {
+    return selectCarsByDealer(dealerId);
+  }
+
   persist() {
     try {
       localStorage.setItem(FAVORITES_KEY, JSON.stringify(this.state.favorites));
@@ -274,6 +279,17 @@ export function getCarWithDealer(carId, state = store.getState()) {
   if (!car) return null;
   const dealer = selectDealerById(car.dealerId, state);
   return { car, dealer };
+}
+
+/**
+ * T-114: Возвращает все автомобили конкретного автосалона из store.
+ * @param {string} dealerId — id автосалона (например, 'dealer-1')
+ * @param {Object} [state]
+ * @returns {Array<Object>}
+ */
+export function selectCarsByDealer(dealerId, state = store.getState()) {
+  const cars = Array.isArray(state.cars) ? state.cars : [];
+  return cars.filter((car) => car.dealerId === dealerId);
 }
 
 /**

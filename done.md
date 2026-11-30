@@ -133,3 +133,18 @@
     - Вызов `initFavoriteDelegation()` внутри `bootstrap()`.
 - **Как проверено**:
   - `npm run build` выполнен успешно (22 модуля, 1.88 с, без ошибок и предупреждений).
+
+### [T-114] Селектор `selectCarsByDealer` и делегирование сравнения
+- **Исполнитель**: Амирхон
+- **Ветка**: `feat/amirkhon-compare-delegation`
+- **Дата**: 2026-11-30
+- **Что сделано**:
+  - В `src/core/store.js` добавлены:
+    - `selectCarsByDealer(dealerId, state?)` — возвращает все авто конкретного автосалона из store (`cars.filter(car => car.dealerId === dealerId)`).
+    - `store.getCarsByDealer(dealerId)` — метод-дубль на экземпляре store.
+  - В `src/app.js` добавлены:
+    - Импорт `toggleCompare` из `./core/store.js`.
+    - Функция `initCompareDelegation()` — один глобальный `click`-слушатель на `document` для `[data-action="toggle-compare"]`: вызывает `toggleCompare(carId)`, при `limitReached: true` эмитит `'toast:show'` с предупреждением (максимум 3 авто), иначе эмитит `'compare-change'` с `{ carId, added, compareList }` и обновляет `aria-pressed` / `aria-label` кнопки.
+    - Вызов `initCompareDelegation()` в `bootstrap()` рядом с `initFavoriteDelegation()`.
+- **Как проверено**:
+  - `npm run build` выполнен успешно (22 модуля, 1.86 с, без ошибок).
