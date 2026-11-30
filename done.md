@@ -129,3 +129,14 @@
   - Подключён `renderCarDetailsPage` к маршруту `/cars/:id` в `src/app.js`.
 - **Как проверено**:
   - `npm run build` (`vite build`) выполнен успешно.
+
+### [T-207] Блок «Похожие автомобили» + кнопка «Оформить заявку / Тест-драйв»
+- **Исполнитель**: Ислом
+- **Ветка**: `feat/islom-t207-similar-cars`
+- **Дата**: 2026-11-30
+- **Что сделано**:
+  - В `src/pages/CarDetailsPage.js` добавлена функция `renderSimilarCars(currentCar, allCars, state)`: фильтрует авто с тем же `bodyType` ИЛИ `brand`, исключает текущее, берёт не более 3 штук, рендерит через `CarCard()` в сетку `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`, весь вывод через `escapeHtml`.
+  - Блок «Похожие автомобили» подключён внутри `renderDetails()` ниже таблицы характеристик.
+  - Кнопка «Оформить заявку / Тест-драйв» переработана в заметную `btn btn-primary btn-lg w-full` с иконкой буфера и SVG-тенью `shadow-primary/30`, ссылка `#/checkout/${id}` безопасная через `escapeHtml`.
+- **Как проверено**:
+  - `npm run build` (`vite build`) выполнен успешно: 64 модуля, 0 ошибок.
