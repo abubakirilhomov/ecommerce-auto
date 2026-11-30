@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <!-- Глубокий карбоново-обсидиановый фон -->
+    <linearGradient id="lux-bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#202229" />
+      <stop offset="50%" stop-color="#101116" />
+      <stop offset="100%" stop-color="#060709" />
+    </linearGradient>
+
+    <!-- Металлическая окантовка корпуса эмблемы (платина + тёплое золото) -->
+    <linearGradient id="lux-rim" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.65" />
+      <stop offset="35%" stop-color="#d4aa52" stop-opacity="0.55" />
+      <stop offset="70%" stop-color="#27272a" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#a1a1aa" stop-opacity="0.55" />
+    </linearGradient>
+
+    <!-- Деликатное золотисто-тёплое свечение -->
+    <radialGradient id="lux-glow" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#d4aa52" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Шлифованная платина: светлая грань (левая) -->
+    <linearGradient id="lux-platinum-light" x1="18" y1="13" x2="34" y2="49" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="55%" stop-color="#e4e4e7" />
+      <stop offset="100%" stop-color="#a1a1aa" />
+    </linearGradient>
+
+    <!-- Шлифованная платина: теневая грань (правая, 3D-объём) -->
+    <linearGradient id="lux-platinum-shade" x1="32" y1="13" x2="48" y2="49" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e4e4e7" />
+      <stop offset="50%" stop-color="#a1a1aa" />
+      <stop offset="100%" stop-color="#52525b" />
+    </linearGradient>
+
+    <!-- Акцентное лезвие цвета шампанского золота -->
+    <linearGradient id="lux-gold-blade" x1="12" y1="36" x2="52" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#b88a2e" stop-opacity="0.18" />
+      <stop offset="25%" stop-color="#d4aa52" />
+      <stop offset="50%" stop-color="#fef3c7" />
+      <stop offset="75%" stop-color="#c49438" />
+      <stop offset="100%" stop-color="#b88a2e" stop-opacity="0.18" />
+    </linearGradient>
+  </defs>
+
+  <!-- Корпус эмблемы -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#lux-bg)" />
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#lux-glow)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="url(#lux-rim)" stroke-width="1.5" />
+
+  <!-- Тонкая внутренняя орбита (дуга тахометра цвета золота) -->
+  <circle cx="32" cy="32" r="23.5" stroke="#a1a1aa" stroke-opacity="0.14" stroke-width="1" />
+  <path d="M16 15.5A23.5 23.5 0 0 1 48 15.5" stroke="#d4aa52" stroke-opacity="0.6" stroke-width="1.2" stroke-linecap="round" />
+
+  <!-- Объёмная монограмма "A" (левая и правая фасетные грани) -->
+  <path d="M32 13L17.5 48.5H24.2L32 28.2V13Z" fill="url(#lux-platinum-light)" />
+  <path d="M32 13L46.5 48.5H39.8L32 28.2V13Z" fill="url(#lux-platinum-shade)" />
+
+  <!-- Аэродинамическое лезвие цвета шампанского золота -->
+  <path d="M12.5 36.8L25.5 33.8H38.5L51.5 36.8L38.5 39H25.5L12.5 36.8Z" fill="url(#lux-gold-blade)" />
+
+  <!-- Микро-блик на вершине грани -->
+  <path d="M32 13L29.6 18.8H34.4L32 13Z" fill="#ffffff" fill-opacity="0.92" />
+</svg>

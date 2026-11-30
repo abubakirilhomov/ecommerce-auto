@@ -5,32 +5,9 @@ import { renderToContainer } from './core/component.js';
 import { carsService } from './services/carsService.js';
 import { escapeHtml } from './utils/sanitize.js';
 import { initInstallPrompt } from './components/ui/InstallPrompt.js';
-
-/**
- * Временная базовая шапка (будет заменена компонентом Руфины Header.js).
- */
-function renderBaseHeader() {
-  const headerEl = document.getElementById('app-header');
-  const { theme } = store.getState();
-  document.documentElement.setAttribute('data-theme', theme);
-
-  renderToContainer(
-    headerEl,
-    `
-      <div class="navbar bg-base-100 shadow-sm px-4">
-        <div class="flex-1">
-          <a href="#/" class="btn btn-ghost text-xl font-bold text-primary">🚗 AutoUz</a>
-        </div>
-        <div class="flex-none gap-2">
-          <a href="#/catalog" class="btn btn-ghost btn-sm">Каталог</a>
-          <a href="#/compare" class="btn btn-ghost btn-sm">Сравнение</a>
-          <a href="#/favorites" class="btn btn-ghost btn-sm">Избранное</a>
-          <a href="#/dealer" class="btn btn-outline btn-primary btn-sm">Автосалонам</a>
-        </div>
-      </div>
-    `
-  );
-}
+import { mountHeader } from './components/layout/Header.js';
+import { mountMobileNav } from './components/layout/MobileNav.js';
+import { mountFooter } from './components/layout/Footer.js';
 
 /**
  * Стартовая страница-заглушка для проверки работы ядра и API.
@@ -48,10 +25,7 @@ async function renderStarterHome(outlet) {
     apiStatus = 'json-server не запущен (запустите: npm run server)';
   }
 
-  const showcaseCar = store.getState().cars[0];
-  const showcaseImage =
-    showcaseCar?.images?.[0] ||
-    'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=80';
+  const showcaseImage = '/images/hero-showcase.svg';
 
   renderToContainer(
     outlet,
@@ -96,7 +70,9 @@ function renderPlaceholderPage(title, ownerHint) {
 }
 
 function bootstrap() {
-  renderBaseHeader();
+  mountHeader(document.getElementById('app-header'));
+  mountMobileNav();
+  mountFooter(document.getElementById('app-footer'));
   initInstallPrompt();
 
   const appOutlet = document.getElementById('app');
