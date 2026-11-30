@@ -28,6 +28,8 @@
   - *Файлы*: `src/services/ordersService.js`, `src/app.js`
 - [x] **T-113**: Добавить селектор `selectDealerById(id)` и хелпер `getCarWithDealer(carId)` в `src/core/store.js` (+ методы store), а в `src/app.js` — глобальное делегирование кликов по `[data-action="toggle-favorite"]`.
   - *Файлы*: `src/core/store.js`, `src/app.js`
+- [ ] **T-114**: Добавить глобальное делегирование кликов по `[data-action="toggle-compare"]` в `src/app.js` (вызов `toggleCompare(carId)`, событие `'compare-change'` в `eventBus`, и `'toast:show'` при `limitReached`) + селектор `selectCarsByDealer(dealerId)` в `src/core/store.js`.
+  - *Файлы*: `src/core/store.js`, `src/app.js`
 
 ### 🎨 Руфина (12 лет — UI/UX и Визуал)
 *Фокус: красота, цвета, иллюстрации/иконки, гармония интерфейса.*
