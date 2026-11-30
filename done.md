@@ -98,3 +98,13 @@
 - **Дата**: 2026-11-27
 - **Что сделано**:
   - Созданы `src/services/authService.js` и `src/pages/AuthPage.js`, в `src/app.js` добавлен `protectDealerRoute` и маршрут `/auth`.
+
+### [T-201] Форматтеры цен (UZS / USD), пробега и компонент `CarCard.js`
+- **Исполнитель**: Ислом
+- **Ветка**: `feat/islom-car-card`
+- **Дата**: 2026-11-30
+- **Что сделано**:
+  - Создан `src/utils/formatters.js`: `formatUzsPrice`, `formatUsdPrice`, `formatPrice`, `convertUsdToUzs`, `formatMileage`, `DEFAULT_USD_TO_UZS_RATE`.
+  - Создан `src/components/cars/CarCard.js`: компонент карточки авто на DaisyUI по схеме `server/db.json` (`priceUZS`, `priceUSD`, `images[0]` с fallback `/images/car-placeholder.svg`, `fuelType`, `bodyType`, `transmission`, `mileage`, `city`, `year`, `brand`, `model`, ссылка `#/cars/${id}`), с экранированием через `escapeHtml` и `sanitizeUrl` из `src/utils/sanitize.js`.
+- **Как проверено**:
+  - `npm run build` прошел успешно; `CarCard` и `formatters` проверены на данных `server/db.json` и XSS-строках через Node.js.
