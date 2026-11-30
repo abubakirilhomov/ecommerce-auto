@@ -24,6 +24,8 @@
   - *Файлы*: `src/core/store.js`, `src/services/carsService.js`
 - [x] **T-111**: Добавить `setTheme(theme)` и `loadInitialData()` (параллельная загрузка `cars` и `dealers` с обработкой ошибок) + ревью PR команды строго в ветку `dev`.
   - *Файлы*: `src/core/store.js`, `src/services/carsService.js`, `src/services/dealersService.js`
+- [ ] **T-112**: Создать сервис заявок `src/services/ordersService.js` (CRUD для `/orders`: создание брони/тест-драйва, получение заявок по `dealerId`) и добавить обработчик 404/ошибок API в `src/app.js`.
+  - *Файлы*: `src/services/ordersService.js`, `src/app.js`
 
 ### 🎨 Руфина (12 лет — UI/UX и Визуал)
 *Фокус: красота, цвета, иллюстрации/иконки, гармония интерфейса.*
@@ -79,6 +81,8 @@
 ### 🛡 Абдуллох (12 лет — Роли и Защита кабинета)
 - [x] **T-304**: Страница входа и выбора роли (`AuthPage.js` + `authService.js`): Клиент или Автосалон, защита маршрута `DealerPage` от неавторизованных пользователей.
   - *Файлы*: `src/pages/AuthPage.js`, `src/services/authService.js`
+- [ ] **T-306**: Аудит безопасности и автотест утилит (`tests/security.test.js`): проверить все компоненты на использование `escapeHtml`/`sanitizeUrl`, написать Node-тест для `sanitize.js` и `validators.js` + скрипт `npm run test:security`.
+  - *Файлы*: `tests/security.test.js`, `package.json`
 
 ### 🎨 Руфина (12 лет — Финальная полировка UI)
 - [ ] **T-305**: Компоненты `Loader.js` (красивый спиннер/скелетон загрузки), `Modal.js` и финальная проверка отступов/цветов на всех страницах.
