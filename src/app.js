@@ -6,6 +6,7 @@ import { authService, USER_ROLES } from './services/authService.js';
 import { renderAuthPage } from './pages/AuthPage.js';
 import { escapeHtml } from './utils/sanitize.js';
 import { initInstallPrompt } from './components/ui/InstallPrompt.js';
+import { Loader } from './components/ui/Loader.js';
 import { mountHeader } from './components/layout/Header.js';
 import { mountMobileNav } from './components/layout/MobileNav.js';
 import { mountFooter } from './components/layout/Footer.js';
@@ -14,6 +15,29 @@ import { mountFooter } from './components/layout/Footer.js';
  * Стартовая страница-заглушка для проверки работы ядра и API.
  */
 async function renderStarterHome(outlet) {
+  // 1️⃣ Сразу показываем скелетон пока грузятся данные
+  renderToContainer(outlet, `
+    <section class="hero bg-base-100 rounded-2xl shadow-md p-6 md:p-10 animate-pulse">
+      <div class="hero-content flex-col lg:flex-row-reverse gap-8 w-full justify-between">
+        <!-- Скелетон картинки -->
+        <div class="w-full max-w-md aspect-video rounded-xl bg-base-300"></div>
+        <!-- Скелетон текста -->
+        <div class="max-w-xl w-full flex flex-col gap-4">
+          <div class="h-4 w-24 rounded-full bg-base-300"></div>
+          <div class="h-8 w-3/4 rounded-lg bg-base-300"></div>
+          <div class="h-4 w-full rounded bg-base-300"></div>
+          <div class="h-4 w-5/6 rounded bg-base-300"></div>
+          <div class="flex gap-3 mt-2">
+            <div class="h-10 w-36 rounded-xl bg-base-300"></div>
+            <div class="h-10 w-36 rounded-xl bg-base-300"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    ${Loader({ size: 'md', className: 'mt-6' })}
+  `);
+
+  // 2️⃣ Загружаем данные
   const result = await loadInitialData({ force: true });
   const apiStatus = result.ok
     ? `API подключен (${result.cars.length} авто, ${result.dealers.length} автосалонов)`
@@ -21,6 +45,7 @@ async function renderStarterHome(outlet) {
 
   const showcaseImage = '/images/hero-showcase.svg';
 
+  // 3️⃣ Заменяем скелетон реальным контентом
   renderToContainer(
     outlet,
     `
@@ -64,8 +89,7 @@ function renderPlaceholderPage(title, ownerHint) {
 }
 
 /**
- * Защищает маршрут кабинета автосалона от неавторизованных пользователей и роли Клиент.
- * @param {Function} renderDealerRoute
+ * Защищает маршрут кабинета автосалона от неавторизованных пользователей.
  */
 function protectDealerRoute(renderDealerRoute) {
   return (outlet, params) => {
