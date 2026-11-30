@@ -22,14 +22,14 @@
   - *Файлы*: `src/services/apiClient.js`, `src/services/carsService.js`, `src/services/dealersService.js`
 - [x] **T-110**: Расширение `store.js` (селекторы фильтрации авто и хелперы `toggleFavorite`, `toggleCompare`) + ревью PR команды в `dev`.
   - *Файлы*: `src/core/store.js`, `src/services/carsService.js`
-- [ ] **T-111**: Добавить `setTheme(theme)` и `loadInitialData()` (параллельная загрузка `cars` и `dealers` с обработкой ошибок) + ревью PR команды строго в ветку `dev`.
+- [x] **T-111**: Добавить `setTheme(theme)` и `loadInitialData()` (параллельная загрузка `cars` и `dealers` с обработкой ошибок) + ревью PR команды строго в ветку `dev`.
   - *Файлы*: `src/core/store.js`, `src/services/carsService.js`, `src/services/dealersService.js`
 
 ### 🎨 Руфина (12 лет — UI/UX и Визуал)
 *Фокус: красота, цвета, иллюстрации/иконки, гармония интерфейса.*
 - [x] **T-105**: Настройка дизайн-системы и тем DaisyUI (светлая и темная тема, брендовые цвета AutoUz, шрифты).
   - *Файлы*: `src/styles/main.css`, `index.html`
-- [ ] **T-106**: Верстка шапки (`Header.js`), подвала (`Footer.js`) и мобильного меню (`MobileNav.js`) с переключателем темы, логотипом и счётчиками избранного/сравнения.
+- [x] **T-106**: Верстка шапки (`Header.js`), подвала (`Footer.js`) и мобильного меню (`MobileNav.js`) с переключателем темы, логотипом и счётчиками избранного/сравнения.
   - *Файлы*: `src/components/layout/Header.js`, `src/components/layout/Footer.js`, `src/components/layout/MobileNav.js`
 - [ ] **T-107**: Подготовка графики: showcase-изображение автомобиля для Hero-баннера, набор SVG-иконок, логотипы автосалонов и заглушка `car-placeholder.svg` + иконки PWA (`192x192`, `512x512`).
   - *Файлы*: `public/icons/*`, `public/images/*`
@@ -38,8 +38,8 @@
 *Фокус: защита от взлома (XSS), валидация, авторизация, оффлайн-режим.*
 - [x] **T-108**: Модуль защиты от XSS (`sanitize.js` с функцией `escapeHtml`) и валидаторы форм (`validators.js` — проверка телефона `+998`, цены, года).
   - *Файлы*: `src/utils/sanitize.js`, `src/utils/validators.js`
-- [ ] **T-109**: Настройка PWA (`public/manifest.webmanifest`, интеграция `vite-plugin-pwa` или `src/sw.js` для кэширования).
-  - *Файлы*: `public/manifest.webmanifest`, `src/sw.js` (или `vite.config.js`)
+- [x] **T-109**: PWA-доработка: индикатор оффлайн-режима и кнопка/баннер установки приложения (`InstallPrompt.js`) + проверка кэширования в DevTools.
+  - *Файлы*: `src/components/ui/InstallPrompt.js`, `src/app.js`, `public/manifest.webmanifest`, `vite.config.js`
 
 ---
 
@@ -77,7 +77,7 @@
   - *Файлы*: `src/pages/DealerPage.js`, `src/components/dealer/DealerCarForm.js`
 
 ### 🛡 Абдуллох (12 лет — Роли и Защита кабинета)
-- [ ] **T-304**: Страница входа и выбора роли (`AuthPage.js` + `authService.js`): Клиент или Автосалон, защита маршрута `DealerPage` от неавторизованных пользователей.
+- [x] **T-304**: Страница входа и выбора роли (`AuthPage.js` + `authService.js`): Клиент или Автосалон, защита маршрута `DealerPage` от неавторизованных пользователей.
   - *Файлы*: `src/pages/AuthPage.js`, `src/services/authService.js`
 
 ### 🎨 Руфина (12 лет — Финальная полировка UI)

@@ -1,8 +1,9 @@
 import './styles/main.css';
 import { Router } from './core/router.js';
-import { store } from './core/store.js';
+import { store, setTheme, loadInitialData } from './core/store.js';
 import { renderToContainer } from './core/component.js';
-import { carsService } from './services/carsService.js';
+import { authService, USER_ROLES } from './services/authService.js';
+import { renderAuthPage } from './pages/AuthPage.js';
 import { escapeHtml } from './utils/sanitize.js';
 import { initInstallPrompt } from './components/ui/InstallPrompt.js';
 import { mountHeader } from './components/layout/Header.js';
@@ -13,17 +14,10 @@ import { mountFooter } from './components/layout/Footer.js';
  * Стартовая страница-заглушка для проверки работы ядра и API.
  */
 async function renderStarterHome(outlet) {
-  let apiStatus = 'Проверка подключения к json-server...';
-  let carsCount = 0;
-
-  try {
-    const cars = await carsService.getAll();
-    store.setState({ cars });
-    carsCount = cars.length;
-    apiStatus = `API подключен (${carsCount} авто в базе)`;
-  } catch {
-    apiStatus = 'json-server не запущен (запустите: npm run server)';
-  }
+  const result = await loadInitialData({ force: true });
+  const apiStatus = result.ok
+    ? `API подключен (${result.cars.length} авто, ${result.dealers.length} автосалонов)`
+    : result.error || 'json-server не запущен (запустите: npm run server)';
 
   const showcaseImage = '/images/hero-showcase.svg';
 
@@ -69,7 +63,45 @@ function renderPlaceholderPage(title, ownerHint) {
   };
 }
 
+/**
+ * Защищает маршрут кабинета автосалона от неавторизованных пользователей и роли Клиент.
+ * @param {Function} renderDealerRoute
+ */
+function protectDealerRoute(renderDealerRoute) {
+  return (outlet, params) => {
+    const currentUser = authService.getCurrentUser();
+
+    if (!currentUser) {
+      window.location.hash = '#/auth?redirect=/dealer&reason=auth-required';
+      return null;
+    }
+
+    if (currentUser.role !== USER_ROLES.DEALER) {
+      renderToContainer(
+        outlet,
+        `
+          <div class="card bg-base-100 shadow-md p-8 text-center max-w-xl mx-auto">
+            <h2 class="text-2xl font-bold mb-2">Доступ ограничен</h2>
+            <p class="opacity-75 mb-6">
+              Вы вошли как <strong>${escapeHtml(currentUser.name)}</strong> (Клиент).
+              Кабинет автосалона доступен только для роли «Автосалон».
+            </p>
+            <div class="flex flex-wrap justify-center gap-3">
+              <a href="#/auth?redirect=/dealer&reason=dealer-only" class="btn btn-primary">Сменить аккаунт</a>
+              <a href="#/" class="btn btn-outline">На главную</a>
+            </div>
+          </div>
+        `
+      );
+      return null;
+    }
+
+    return renderDealerRoute(outlet, params);
+  };
+}
+
 function bootstrap() {
+  setTheme(store.getState().theme);
   mountHeader(document.getElementById('app-header'));
   mountMobileNav();
   mountFooter(document.getElementById('app-footer'));
@@ -84,8 +116,13 @@ function bootstrap() {
       { path: '/compare', render: renderPlaceholderPage('Сравнение авто', 'Раздел в разработке (Миразим)') },
       { path: '/favorites', render: renderPlaceholderPage('Избранное', 'Раздел в разработке (Ахмаджон)') },
       { path: '/checkout/:id', render: renderPlaceholderPage('Оформление заявки', 'Раздел в разработке (Ахмаджон)') },
-      { path: '/dealer', render: renderPlaceholderPage('Кабинет автосалона', 'Раздел в разработке (Ахмаджон + Абдуллох)') },
-      { path: '/auth', render: renderPlaceholderPage('Вход / Регистрация', 'Раздел в разработке (Абдуллох)') },
+      {
+        path: '/dealer',
+        render: protectDealerRoute(
+          renderPlaceholderPage('Кабинет автосалона', 'Раздел в разработке (Ахмаджон + Абдуллох)')
+        ),
+      },
+      { path: '/auth', render: renderAuthPage },
       { path: '*', render: renderPlaceholderPage('404 — Страница не найдена', 'Проверьте адрес маршрута') },
     ],
     appOutlet

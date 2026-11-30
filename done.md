@@ -76,3 +76,25 @@
   - Компонент подключен в [src/app.js](src/app.js) внутри `bootstrap()`.
 - **Как проверено**:
   - Проверено в браузере через `npm run build` и `npm run preview` (оффлайн/онлайн уведомления и баннер установки PWA).
+
+### [T-106] Шапка, мобильное меню, подвал и SVG-графика
+- **Исполнитель**: Руфина
+- **Ветка**: `feat/rufina-header-footer` (`049dea9`)
+- **Дата**: 2026-11-30
+- **Что сделано**:
+  - Созданы `Header.js`, `MobileNav.js`, `Footer.js`, `navConfig.js`, `icons.js`.
+  - Добавлены SVG-ресурсы: `public/icons/logo-autouz.svg`, `public/images/hero-showcase.svg`, `public/images/car-placeholder.svg`.
+
+### [T-111] Переключение темы `setTheme` и `loadInitialData()`
+- **Исполнитель**: Амирхон
+- **Ветка**: `feat/amirkhon-theme-init` (`5b875d0`, перенесены только чистые файлы без `auto_unzipped/`)
+- **Дата**: 2026-11-27
+- **Что сделано**:
+  - В `src/core/store.js` добавлены `setTheme(theme)`, `toggleTheme()`, `loadInitialData()`, обёрнуты `apiClient.js`, `carsService.js`, `dealersService.js`.
+
+### [T-304] Авторизация, выбор роли и защита маршрута `/dealer`
+- **Исполнитель**: Абдуллох
+- **Ветка**: `feat/abdulloh-auth-guard` (`05b7f70`)
+- **Дата**: 2026-11-27
+- **Что сделано**:
+  - Созданы `src/services/authService.js` и `src/pages/AuthPage.js`, в `src/app.js` добавлен `protectDealerRoute` и маршрут `/auth`.
