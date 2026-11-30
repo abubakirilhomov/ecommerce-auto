@@ -123,28 +123,38 @@
 - **Ветка**: `feat/amirkhon-store-dealer`
 - **Дата**: 2026-11-30
 - **Что сделано**:
-  - В `src/core/store.js` добавлены:
-    - `selectDealerById(id, state?)` — функция-селектор, возвращает объект автосалона по id.
-    - `getCarWithDealer(carId, state?)` — хелпер, возвращает `{ car, dealer }` одним вызовом; возвращает `null` если авто не найден.
-    - `store.getDealerById(id)` и `store.getCarWithDealer(carId)` — методы-дубли на экземпляре store для удобства.
-  - В `src/app.js` добавлены:
-    - Импорты `toggleFavorite` из `./core/store.js` и `eventBus` из `./core/eventBus.js`.
-    - Функция `initFavoriteDelegation()` — один глобальный `click`-слушатель на `document`, перехватывает клики по любому элементу с `data-action="toggle-favorite"` и `data-car-id`, вызывает `toggleFavorite(carId)`, эмитит событие `'favorite-change'` в `eventBus` с `{ carId, added, favorites }`, обновляет `aria-label` и `aria-pressed` кнопки.
-    - Вызов `initFavoriteDelegation()` внутри `bootstrap()`.
+  - В `src/core/store.js` добавлены `selectDealerById(id, state?)` и `getCarWithDealer(carId, state?)`.
+  - В `src/app.js` добавлено глобальное делегирование `initFavoriteDelegation()` для `[data-action="toggle-favorite"]`.
 - **Как проверено**:
-  - `npm run build` выполнен успешно (22 модуля, 1.88 с, без ошибок и предупреждений).
+  - `npm run build` выполнен успешно.
 
 ### [T-114] Селектор `selectCarsByDealer` и делегирование сравнения
 - **Исполнитель**: Амирхон
 - **Ветка**: `feat/amirkhon-compare-delegation`
 - **Дата**: 2026-11-30
 - **Что сделано**:
-  - В `src/core/store.js` добавлены:
-    - `selectCarsByDealer(dealerId, state?)` — возвращает все авто конкретного автосалона из store (`cars.filter(car => car.dealerId === dealerId)`).
-    - `store.getCarsByDealer(dealerId)` — метод-дубль на экземпляре store.
-  - В `src/app.js` добавлены:
-    - Импорт `toggleCompare` из `./core/store.js`.
-    - Функция `initCompareDelegation()` — один глобальный `click`-слушатель на `document` для `[data-action="toggle-compare"]`: вызывает `toggleCompare(carId)`, при `limitReached: true` эмитит `'toast:show'` с предупреждением (максимум 3 авто), иначе эмитит `'compare-change'` с `{ carId, added, compareList }` и обновляет `aria-pressed` / `aria-label` кнопки.
-    - Вызов `initCompareDelegation()` в `bootstrap()` рядом с `initFavoriteDelegation()`.
+  - В `src/core/store.js` добавлен `selectCarsByDealer(dealerId, state?)` и метод `store.getCarsByDealer(dealerId)`.
+  - В `src/app.js` добавлено глобальное делегирование `initCompareDelegation()` для `[data-action="toggle-compare"]` с событиями `'compare-change'` и `'toast:show'` при `limitReached`.
 - **Как проверено**:
   - `npm run build` выполнен успешно (22 модуля, 1.86 с, без ошибок).
+
+### [T-202] Страница каталога `CatalogPage.js` и маршрут `/catalog`
+- **Исполнитель**: Ислом
+- **Ветка**: `feat/islom-catalog-page`
+- **Дата**: 2026-11-30
+- **Что сделано**:
+  - Создана страница `src/pages/CatalogPage.js` (`renderCatalogPage`): загрузка через `loadInitialData()`, отображение сетки карточек через `CarCard()`, переключение валют `UZS`/`USD`, пагинация «Показать ещё» (`PAGE_SIZE = 4`), поиск и состояние «Ничего не найдено» со сбросом фильтров (`resetFilters()`), защита вывода через `escapeHtml`.
+  - Подключен `renderCatalogPage` к маршруту `/catalog` в `src/app.js`.
+- **Как проверено**:
+  - `npm run build` (`vite build`) выполнен успешно.
+
+### [T-203] Детальная страница авто `CarDetailsPage.js` + галерея `CarGallery.js`
+- **Исполнитель**: Ислом
+- **Ветка**: `feat/islom-car-details`
+- **Дата**: 2026-11-30
+- **Что сделано**:
+  - Создан `src/components/cars/CarGallery.js`: галерея на Swiper.js (Navigation, Pagination, Thumbs), безопасные URL через `sanitizeUrl`, fallback на `car-placeholder.svg`, функции `CarGallery()` (рендер HTML) и `initCarGallery()` (монтирование + cleanup).
+  - Создан `src/pages/CarDetailsPage.js` (`renderCarDetailsPage`): загрузка через `loadInitialData()`, хлебные крошки, цены `priceUZS`/`priceUSD` через `formatters.js`, таблица характеристик из `specs`, блок дилера, кнопки «Избранное» и «Сравнить», маршрут `/cars/:id` с `params.id` через роутер. Весь вывод экранирован через `escapeHtml`.
+  - Подключён `renderCarDetailsPage` к маршруту `/cars/:id` в `src/app.js`.
+- **Как проверено**:
+  - `npm run build` (`vite build`) выполнен успешно.

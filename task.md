@@ -30,6 +30,8 @@
   - *Файлы*: `src/core/store.js`, `src/app.js`
 - [x] **T-114**: Добавить глобальное делегирование кликов по `[data-action="toggle-compare"]` в `src/app.js` (вызов `toggleCompare(carId)`, событие `'compare-change'` в `eventBus`, и `'toast:show'` при `limitReached`) + селектор `selectCarsByDealer(dealerId)` в `src/core/store.js`.
   - *Файлы*: `src/core/store.js`, `src/app.js`
+- [ ] **T-115**: Создать страницу автосалонов `src/pages/DealersPage.js` (список дилеров из `store`, рейтинг, город, телефон, количество авто через `selectCarsByDealer`) и подключить маршрут `/dealers` в `src/app.js`.
+  - *Файлы*: `src/pages/DealersPage.js`, `src/app.js`
 
 ### 🎨 Руфина (12 лет — UI/UX и Визуал)
 *Фокус: красота, цвета, иллюстрации/иконки, гармония интерфейса.*
@@ -55,10 +57,12 @@
 *Фокус: машины, характеристики, фото-галереи и визуальная подача авто.*
 - [x] **T-201** *(Переделать: не загружать `auto.zip`, создать ветку `feat/islom-car-card` от `dev`)*: Компонент карточки авто (`CarCard.js`) и форматтеры цен в UZS/USD и пробега (`formatters.js`).
   - *Файлы*: `src/components/cars/CarCard.js`, `src/utils/formatters.js`
-- [ ] **T-202**: Страница каталога (`CatalogPage.js`) с сеткой авто, пагинацией/загрузкой и состоянием «Ничего не найдено».
+- [x] **T-202**: Страница каталога (`CatalogPage.js`) с сеткой авто, пагинацией/загрузкой и состоянием «Ничего не найдено».
   - *Файлы*: `src/pages/CatalogPage.js`
-- [ ] **T-203**: Детальная страница авто (`CarDetailsPage.js`) + интерактивная галерея фото на **Swiper.js** (`CarGallery.js`) и таблица характеристик.
+- [x] **T-203**: Детальная страница авто (`CarDetailsPage.js`) + интерактивная галерея фото на **Swiper.js** (`CarGallery.js`) и таблица характеристик.
   - *Файлы*: `src/pages/CarDetailsPage.js`, `src/components/cars/CarGallery.js`
+- [ ] **T-207**: Добавить на `CarDetailsPage.js` блок «Похожие автомобили» (до 3 карточек `CarCard.js` того же кузова или марки) + кнопку «Быстрая заявка / Тест-драйв», ведущую на `#/checkout/${id}`.
+  - *Файлы*: `src/pages/CarDetailsPage.js`
 
 ### 🥊 Миразим (14 лет — Интерактив, Фильтры и GSAP)
 *Фокус: скорость, динамика, анимации, сравнение авто.*

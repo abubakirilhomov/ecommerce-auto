@@ -1,0 +1,296 @@
+import { renderToContainer } from '../core/component.js';
+import {
+  isFavorite,
+  isInCompare,
+  loadInitialData,
+  store,
+  toggleCompare,
+  toggleFavorite,
+} from '../core/store.js';
+import { CarGallery, initCarGallery } from '../components/cars/CarGallery.js';
+import { getFuelBadgeClass } from '../components/cars/CarCard.js';
+import { formatMileage, formatUsdPrice, formatUzsPrice } from '../utils/formatters.js';
+import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
+
+/**
+ * Рендерит таблицу технических характеристик автомобиля.
+ * @param {Object} car
+ * @returns {string}
+ */
+function renderSpecsTable(car) {
+  const specs = car?.specs || {};
+  const rows = [
+    ['Марка', car?.brand],
+    ['Модель', car?.model],
+    ['Год выпуска', car?.year],
+    ['Тип кузова', car?.bodyType],
+    ['Двигатель', specs.engine],
+    ['Мощность', specs.powerHp ? `${specs.powerHp} л.с.` : ''],
+    ['Разгон 0–100 км/ч', specs.acceleration],
+    ['Топливо', car?.fuelType],
+    ['Коробка передач', car?.transmission],
+    ['Пробег', formatMileage(car?.mileage)],
+    ['Цвет', specs.color],
+    ['Город', car?.city],
+  ].filter(([, value]) => value !== undefined && value !== null && String(value).trim() !== '');
+
+  return `
+    <div class="card bg-base-100 border border-base-300 shadow-sm overflow-hidden">
+      <div class="card-body p-5">
+        <h2 class="card-title text-lg font-bold mb-2">Технические характеристики</h2>
+        <div class="overflow-x-auto">
+          <table class="table table-zebra table-sm sm:table-md">
+            <tbody>
+              ${rows
+                .map(
+                  ([label, value]) => `
+                <tr>
+                  <th class="font-medium text-base-content/70 w-1/2">${escapeHtml(label)}</th>
+                  <td class="font-semibold">${escapeHtml(value)}</td>
+                </tr>
+              `
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * Рендерит карточку автосалона (дилера).
+ * @param {Object|undefined} dealer
+ * @returns {string}
+ */
+function renderDealerBlock(dealer) {
+  if (!dealer) return '';
+
+  const phoneRaw = String(dealer.phone || '').replace(/\s+/g, '');
+  const phoneHref = sanitizeUrl(phoneRaw ? `tel:${phoneRaw}` : '', '', {
+    allowedProtocols: ['tel:'],
+  });
+
+  return `
+    <div class="card bg-base-200/70 border border-base-300 p-4 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <div class="font-bold text-base">${escapeHtml(dealer.name)}</div>
+        ${
+          dealer.verified
+            ? '<span class="badge badge-success badge-sm font-semibold">Проверенный салон</span>'
+            : ''
+        }
+      </div>
+      <p class="text-xs text-base-content/75">
+        ${escapeHtml(dealer.city)}${dealer.address ? `, ${escapeHtml(dealer.address)}` : ''}
+      </p>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        ${
+          dealer.rating
+            ? `<span class="badge badge-ghost badge-sm">★ ${escapeHtml(dealer.rating)}</span>`
+            : '<span></span>'
+        }
+        ${
+          phoneHref
+            ? `<a href="${escapeHtml(phoneHref)}" class="btn btn-outline btn-success btn-xs">${escapeHtml(dealer.phone)}</a>`
+            : ''
+        }
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * Рендерит экран «Автомобиль не найден».
+ * @param {string} carId
+ * @returns {string}
+ */
+function renderNotFound(carId) {
+  return `
+    <div class="card bg-base-100 border border-base-300 shadow-md p-8 sm:p-12 text-center max-w-xl mx-auto">
+      <h1 class="text-2xl font-bold mb-2">Автомобиль не найден</h1>
+      <p class="text-sm text-base-content/70 mb-6">
+        Объявление <span class="font-mono font-semibold">${escapeHtml(carId || '—')}</span> не найдено или было снято с продажи.
+      </p>
+      <div class="card-actions justify-center">
+        <a href="#/catalog" class="btn btn-primary btn-sm">Вернуться в каталог</a>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * Детальная страница автомобиля (/cars/:id).
+ * @param {HTMLElement} outlet
+ * @param {{ id?: string }} [params]
+ */
+export async function renderCarDetailsPage(outlet, params = {}) {
+  if (!outlet) return null;
+
+  const carId = String(params?.id ?? '');
+  let destroyGallery = () => {};
+  let compareAlert = '';
+
+  renderToContainer(
+    outlet,
+    `
+      <div class="space-y-4">
+        <div class="skeleton h-8 w-48"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 skeleton h-80 rounded-2xl"></div>
+          <div class="lg:col-span-5 skeleton h-80 rounded-2xl"></div>
+        </div>
+      </div>
+    `
+  );
+
+  await loadInitialData();
+
+  function renderDetails() {
+    destroyGallery();
+    destroyGallery = () => {};
+
+    const state = store.getState();
+    const car = (state.cars || []).find((item) => String(item.id) === carId);
+
+    if (!car) {
+      renderToContainer(outlet, renderNotFound(carId));
+      return;
+    }
+
+    const dealer = (state.dealers || []).find((d) => d.id === car.dealerId);
+    const title = `${car.brand || ''} ${car.model || ''}`.trim() || 'Автомобиль';
+    const favorite = isFavorite(car.id, state);
+    const inCompare = isInCompare(car.id, state);
+    const fuelBadgeClass = getFuelBadgeClass(car.fuelType);
+    const safeId = escapeHtml(car.id);
+
+    renderToContainer(
+      outlet,
+      `
+        <section class="space-y-6" data-page="car-details" data-car-id="${safeId}">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="text-sm breadcrumbs">
+              <ul>
+                <li><a href="#/">Главная</a></li>
+                <li><a href="#/catalog">Каталог</a></li>
+                <li class="font-semibold">${escapeHtml(title)}</li>
+              </ul>
+            </div>
+            <a href="#/catalog" class="btn btn-ghost btn-sm">← Назад в каталог</a>
+          </div>
+
+          ${
+            compareAlert
+              ? `<div role="alert" class="alert alert-warning shadow-sm"><span>${escapeHtml(compareAlert)}</span></div>`
+              : ''
+          }
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7">
+              ${CarGallery(car.images, title)}
+            </div>
+
+            <div class="lg:col-span-5 card bg-base-100 border border-base-300 shadow-sm">
+              <div class="card-body p-5 space-y-4">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="badge ${car.inStock ? 'badge-success' : 'badge-warning'} badge-sm font-semibold">
+                    ${car.inStock ? 'В наличии' : 'Под заказ'}
+                  </span>
+                  ${car.year ? `<span class="badge badge-neutral badge-sm">${escapeHtml(car.year)}</span>` : ''}
+                  ${car.fuelType ? `<span class="badge ${fuelBadgeClass} badge-sm">${escapeHtml(car.fuelType)}</span>` : ''}
+                </div>
+
+                <div>
+                  <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">${escapeHtml(title)}</h1>
+                  <p class="text-sm text-base-content/65 mt-1">
+                    ${escapeHtml(car.city || '')}${car.bodyType ? ` • ${escapeHtml(car.bodyType)}` : ''} • ${escapeHtml(formatMileage(car.mileage))}
+                  </p>
+                </div>
+
+                <div class="bg-base-200/70 rounded-2xl p-4 autouz-price">
+                  <div class="text-2xl sm:text-3xl font-extrabold text-primary tabular-nums">
+                    ${escapeHtml(formatUzsPrice(car.priceUZS))}
+                  </div>
+                  <div class="text-sm text-base-content/60 tabular-nums mt-0.5">
+                    ${escapeHtml(formatUsdPrice(car.priceUSD))}
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                  <a href="#/checkout/${safeId}" class="btn btn-primary flex-1">
+                    Заявка / Тест-драйв
+                  </a>
+                  <button
+                    type="button"
+                    class="btn ${favorite ? 'btn-error' : 'btn-outline'}"
+                    data-action="toggle-favorite"
+                    data-car-id="${safeId}"
+                    aria-pressed="${favorite}"
+                  >
+                    ${favorite ? '♥ В избранном' : '♡ В избранное'}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn ${inCompare ? 'btn-accent' : 'btn-outline'}"
+                    data-action="compare"
+                    data-car-id="${safeId}"
+                    aria-pressed="${inCompare}"
+                  >
+                    ${inCompare ? '✓ В сравнении' : 'Сравнить'}
+                  </button>
+                </div>
+
+                ${renderDealerBlock(dealer)}
+              </div>
+            </div>
+          </div>
+
+          ${renderSpecsTable(car)}
+        </section>
+      `
+    );
+
+    destroyGallery = initCarGallery(outlet);
+  }
+
+  function handleOutletClick(event) {
+    const actionEl = event.target.closest('[data-action]');
+    if (!actionEl) return;
+
+    const action = actionEl.dataset.action;
+    const id = actionEl.dataset.carId;
+    if (action === 'toggle-favorite') {
+      compareAlert = '';
+      toggleFavorite(id);
+    } else if (action === 'compare') {
+      const res = toggleCompare(id);
+      compareAlert = res.limitReached
+        ? 'Можно сравнить не более 3 автомобилей одновременно.'
+        : '';
+      if (res.limitReached) renderDetails();
+    }
+  }
+
+  outlet.addEventListener('click', handleOutletClick);
+
+  const unsubscribe = store.subscribe(() => {
+    if (!document.body.contains(outlet)) {
+      unsubscribe();
+      destroyGallery();
+      return;
+    }
+    renderDetails();
+  });
+
+  renderDetails();
+
+  return () => {
+    outlet.removeEventListener('click', handleOutletClick);
+    unsubscribe();
+    destroyGallery();
+  };
+}
+
+export default renderCarDetailsPage;
