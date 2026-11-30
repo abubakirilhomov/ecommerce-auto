@@ -158,3 +158,12 @@
   - Подключён `renderCarDetailsPage` к маршруту `/cars/:id` в `src/app.js`.
 - **Как проверено**:
   - `npm run build` (`vite build`) выполнен успешно.
+
+### [T-305] Компонент `Loader.js` и скелетон загрузки
+- **Исполнитель**: Руфина
+- **Ветка**: `feat/rufina-loader-modal` (`611a3bf`)
+- **Дата**: 2026-11-30
+- **Что сделано**:
+  - Создан `src/components/ui/Loader.js` (спиннер с размерами `sm`, `md`, `lg`) и добавлен скелетон загрузки Hero-блока в `renderStarterHome` (`src/app.js`).
+- **Как проверено**:
+  - `npm run build` выполнен успешно.

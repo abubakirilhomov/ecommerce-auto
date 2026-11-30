@@ -9,6 +9,7 @@ import { renderCatalogPage } from './pages/CatalogPage.js';
 import { renderCarDetailsPage } from './pages/CarDetailsPage.js';
 import { escapeHtml } from './utils/sanitize.js';
 import { initInstallPrompt } from './components/ui/InstallPrompt.js';
+import { Loader } from './components/ui/Loader.js';
 import { mountHeader } from './components/layout/Header.js';
 import { mountMobileNav } from './components/layout/MobileNav.js';
 import { mountFooter } from './components/layout/Footer.js';
@@ -19,6 +20,28 @@ export { createOrder, getOrdersByDealer, updateOrder, deleteOrder } from './serv
  * Стартовая страница-заглушка для проверки работы ядра и API.
  */
 async function renderStarterHome(outlet) {
+  renderToContainer(
+    outlet,
+    `
+      <section class="hero bg-base-100 rounded-2xl shadow-md p-6 md:p-10 animate-pulse">
+        <div class="hero-content flex-col lg:flex-row-reverse gap-8 w-full justify-between">
+          <div class="w-full max-w-md aspect-video rounded-xl bg-base-300"></div>
+          <div class="max-w-xl w-full flex flex-col gap-4">
+            <div class="h-4 w-24 rounded-full bg-base-300"></div>
+            <div class="h-8 w-3/4 rounded-lg bg-base-300"></div>
+            <div class="h-4 w-full rounded bg-base-300"></div>
+            <div class="h-4 w-5/6 rounded bg-base-300"></div>
+            <div class="flex gap-3 mt-2">
+              <div class="h-10 w-36 rounded-xl bg-base-300"></div>
+              <div class="h-10 w-36 rounded-xl bg-base-300"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      ${Loader({ size: 'md', className: 'mt-6' })}
+    `
+  );
+
   try {
     const result = await loadInitialData({ force: true });
     const apiStatus = result.ok

@@ -93,5 +93,7 @@
   - *Файлы*: `tests/security.test.js`, `package.json`
 
 ### 🎨 Руфина (12 лет — Финальная полировка UI)
-- [ ] **T-305**: Компоненты `Loader.js` (красивый спиннер/скелетон загрузки), `Modal.js` и финальная проверка отступов/цветов на всех страницах.
-  - *Файлы*: `src/components/ui/Loader.js`, `src/components/ui/Modal.js`
+- [x] **T-305**: Компонент `Loader.js` (спиннер загрузки) и скелетон Hero-блока в `src/app.js`.
+  - *Файлы*: `src/components/ui/Loader.js`, `src/app.js`
+- [ ] **T-307**: Компонент модального окна `src/components/ui/Modal.js` (на DaisyUI `dialog.modal` с `openModal()` / `closeModal()` и `escapeHtml`) + финальная проверка отступов/адаптивности на всех страницах (и запись в `done.md`).
+  - *Файлы*: `src/components/ui/Modal.js`, `done.md`
