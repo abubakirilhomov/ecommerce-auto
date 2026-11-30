@@ -101,14 +101,6 @@ function updateStats() {
   if (totalEl) totalEl.textContent = cars.length;
 }
 
-function formatPrice(num) {
-  return '$' + Number(num || 0).toLocaleString('en-US');
-}
-
-function formatMileage(km) {
-  return Number(km || 0).toLocaleString('en-US') + ' km';
-}
-
 function selectCategory(category) {
   activeCategory = category;
   document.querySelectorAll('.cat-tab').forEach((btn) => {

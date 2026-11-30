@@ -1,0 +1,10 @@
+{
+  "name": "avto-market",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Avto Market — iOS Auto Marketplace with DaisyUI and USD/UZS pricing",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  }
+}
