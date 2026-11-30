@@ -108,3 +108,13 @@
   - Создан `src/components/cars/CarCard.js`: компонент карточки авто на DaisyUI по схеме `server/db.json` (`priceUZS`, `priceUSD`, `images[0]` с fallback `/images/car-placeholder.svg`, `fuelType`, `bodyType`, `transmission`, `mileage`, `city`, `year`, `brand`, `model`, ссылка `#/cars/${id}`), с экранированием через `escapeHtml` и `sanitizeUrl` из `src/utils/sanitize.js`.
 - **Как проверено**:
   - `npm run build` прошел успешно; `CarCard` и `formatters` проверены на данных `server/db.json` и XSS-строках через Node.js.
+
+### [T-202] Страница каталога `CatalogPage.js` и маршрут `/catalog`
+- **Исполнитель**: Ислом
+- **Ветка**: `feat/islom-catalog-page`
+- **Дата**: 2026-11-30
+- **Что сделано**:
+  - Создана страница `src/pages/CatalogPage.js` (`renderCatalogPage`): загрузка через `loadInitialData()`, отображение сетки карточек через `CarCard()`, переключение валют `UZS`/`USD`, пагинация «Показать ещё» (`PAGE_SIZE = 4`), поиск и состояние «Ничего не найдено» со сбросом фильтров (`resetFilters()`), защита вывода через `escapeHtml`.
+  - Подключен `renderCatalogPage` к маршруту `/catalog` в `src/app.js`.
+- **Как проверено**:
+  - `npm run build` (`vite build`) выполнен успешно.

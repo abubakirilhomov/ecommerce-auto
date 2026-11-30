@@ -51,7 +51,7 @@
 *Фокус: машины, характеристики, фото-галереи и визуальная подача авто.*
 - [x] **T-201** *(Переделать: не загружать `auto.zip`, создать ветку `feat/islom-car-card` от `dev`)*: Компонент карточки авто (`CarCard.js`) и форматтеры цен в UZS/USD и пробега (`formatters.js`).
   - *Файлы*: `src/components/cars/CarCard.js`, `src/utils/formatters.js`
-- [ ] **T-202**: Страница каталога (`CatalogPage.js`) с сеткой авто, пагинацией/загрузкой и состоянием «Ничего не найдено».
+- [x] **T-202**: Страница каталога (`CatalogPage.js`) с сеткой авто, пагинацией/загрузкой и состоянием «Ничего не найдено».
   - *Файлы*: `src/pages/CatalogPage.js`
 - [ ] **T-203**: Детальная страница авто (`CarDetailsPage.js`) + интерактивная галерея фото на **Swiper.js** (`CarGallery.js`) и таблица характеристик.
   - *Файлы*: `src/pages/CarDetailsPage.js`, `src/components/cars/CarGallery.js`

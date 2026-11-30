@@ -4,6 +4,7 @@ import { store, setTheme, loadInitialData } from './core/store.js';
 import { renderToContainer } from './core/component.js';
 import { authService, USER_ROLES } from './services/authService.js';
 import { renderAuthPage } from './pages/AuthPage.js';
+import { renderCatalogPage } from './pages/CatalogPage.js';
 import { escapeHtml } from './utils/sanitize.js';
 import { initInstallPrompt } from './components/ui/InstallPrompt.js';
 import { mountHeader } from './components/layout/Header.js';
@@ -111,7 +112,7 @@ function bootstrap() {
   const router = new Router(
     [
       { path: '/', render: renderStarterHome },
-      { path: '/catalog', render: renderPlaceholderPage('Каталог авто', 'Раздел в разработке (Ислом + Миразим)') },
+      { path: '/catalog', render: renderCatalogPage },
       { path: '/cars/:id', render: renderPlaceholderPage('Детальная страница авто', 'Раздел в разработке (Ислом)') },
       { path: '/compare', render: renderPlaceholderPage('Сравнение авто', 'Раздел в разработке (Миразим)') },
       { path: '/favorites', render: renderPlaceholderPage('Избранное', 'Раздел в разработке (Ахмаджон)') },

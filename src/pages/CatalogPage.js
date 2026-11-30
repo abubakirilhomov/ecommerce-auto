@@ -1,0 +1,248 @@
+import { renderToContainer } from '../core/component.js';
+import {
+  isFavorite,
+  loadInitialData,
+  resetFilters,
+  selectFilteredCars,
+  setFilters,
+  store,
+  toggleCompare,
+  toggleFavorite,
+} from '../core/store.js';
+import { CarCard } from '../components/cars/CarCard.js';
+import { escapeHtml } from '../utils/sanitize.js';
+
+const PAGE_SIZE = 4;
+
+/**
+ * Рендерит состояние «Ничего не найдено» со сбросом фильтров.
+ * @returns {string}
+ */
+function renderEmptyState() {
+  return `
+    <div class="card bg-base-100 border border-base-300 shadow-sm p-8 sm:p-12 text-center max-w-lg mx-auto my-6">
+      <div class="mx-auto mb-4 w-14 h-14 rounded-full bg-base-200 flex items-center justify-center text-2xl" aria-hidden="true">
+        🚗
+      </div>
+      <h2 class="text-xl font-bold mb-2">Ничего не найдено</h2>
+      <p class="text-sm text-base-content/70 mb-6">
+        По текущим параметрам поиска и фильтрации автомобили не найдены. Попробуйте сбросить фильтры.
+      </p>
+      <div class="card-actions justify-center">
+        <button type="button" class="btn btn-primary btn-sm" data-action="reset-filters">
+          Сбросить фильтры
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * Рендерит скелетон загрузки каталога.
+ * @returns {string}
+ */
+function renderLoadingState() {
+  return `
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      ${Array.from({ length: 3 })
+        .map(
+          () => `
+        <div class="card bg-base-100 border border-base-300 shadow-sm p-4 space-y-3">
+          <div class="skeleton h-48 w-full rounded-xl"></div>
+          <div class="skeleton h-5 w-2/3"></div>
+          <div class="skeleton h-6 w-1/2"></div>
+          <div class="skeleton h-9 w-full"></div>
+        </div>
+      `
+        )
+        .join('')}
+    </div>
+  `;
+}
+
+/**
+ * Страница каталога автомобилей (/catalog).
+ * @param {HTMLElement} outlet
+ */
+export async function renderCatalogPage(outlet) {
+  if (!outlet) return null;
+
+  let currency = 'UZS';
+  let visibleCount = PAGE_SIZE;
+
+  renderToContainer(
+    outlet,
+    `
+      <section class="space-y-6" data-page="catalog">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-base-100 border border-base-300 rounded-2xl p-5 shadow-sm">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Каталог автомобилей</h1>
+            <p class="text-sm text-base-content/70 mt-1" id="catalog-count">Загрузка каталога...</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <input
+              id="catalog-search"
+              type="search"
+              value="${escapeHtml(store.getState().filters?.search || '')}"
+              placeholder="Поиск по марке, модели, городу..."
+              class="input input-bordered input-sm w-full sm:w-64"
+            />
+            <div class="join" role="group" aria-label="Валюта">
+              <button type="button" class="btn btn-sm join-item btn-primary" data-currency="UZS">UZS</button>
+              <button type="button" class="btn btn-sm join-item btn-ghost" data-currency="USD">USD</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="catalog-alert"></div>
+        <div id="catalog-content">${renderLoadingState()}</div>
+        <div id="catalog-pagination" class="flex flex-col items-center gap-3 pt-2"></div>
+      </section>
+    `
+  );
+
+  const countEl = outlet.querySelector('#catalog-count');
+  const alertEl = outlet.querySelector('#catalog-alert');
+  const contentEl = outlet.querySelector('#catalog-content');
+  const paginationEl = outlet.querySelector('#catalog-pagination');
+  const searchEl = outlet.querySelector('#catalog-search');
+  const currencyButtons = outlet.querySelectorAll('[data-currency]');
+
+  function syncCurrencyButtons() {
+    currencyButtons.forEach((btn) => {
+      const active = btn.dataset.currency === currency;
+      btn.classList.toggle('btn-primary', active);
+      btn.classList.toggle('btn-ghost', !active);
+    });
+  }
+
+  function renderList() {
+    const state = store.getState();
+
+    if (state.loading && (!state.cars || state.cars.length === 0)) {
+      if (countEl) countEl.textContent = 'Загрузка автомобилей...';
+      if (contentEl) contentEl.innerHTML = renderLoadingState();
+      if (paginationEl) paginationEl.innerHTML = '';
+      return;
+    }
+
+    if (alertEl) {
+      alertEl.innerHTML = state.error
+        ? `
+          <div role="alert" class="alert alert-error shadow-sm">
+            <span>${escapeHtml(state.error)}</span>
+            <button type="button" class="btn btn-sm btn-ghost" data-action="retry-load">Повторить</button>
+          </div>
+        `
+        : '';
+    }
+
+    const filtered = selectFilteredCars(state);
+    const total = filtered.length;
+    const visibleCars = filtered.slice(0, visibleCount);
+
+    if (countEl) {
+      countEl.textContent = total
+        ? `Найдено автомобилей: ${total}`
+        : 'Автомобили не найдены';
+    }
+
+    if (!total) {
+      if (contentEl) contentEl.innerHTML = renderEmptyState();
+      if (paginationEl) paginationEl.innerHTML = '';
+      return;
+    }
+
+    if (contentEl) {
+      contentEl.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          ${visibleCars
+            .map((car) =>
+              CarCard(car, {
+                currency,
+                isFavorite: isFavorite(car.id, state),
+              })
+            )
+            .join('')}
+        </div>
+      `;
+    }
+
+    if (paginationEl) {
+      const remaining = total - visibleCars.length;
+      paginationEl.innerHTML =
+        remaining > 0
+          ? `
+            <p class="text-xs text-base-content/60">
+              Показано ${escapeHtml(visibleCars.length)} из ${escapeHtml(total)}
+            </p>
+            <button type="button" class="btn btn-outline btn-primary btn-sm" data-action="load-more">
+              Показать ещё (${escapeHtml(remaining)})
+            </button>
+          `
+          : `
+            <p class="text-xs text-base-content/60">
+              Показаны все ${escapeHtml(total)} авто
+            </p>
+          `;
+    }
+  }
+
+  currencyButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currency = btn.dataset.currency === 'USD' ? 'USD' : 'UZS';
+      syncCurrencyButtons();
+      renderList();
+    });
+  });
+
+  searchEl?.addEventListener('input', (event) => {
+    visibleCount = PAGE_SIZE;
+    setFilters({ search: event.target.value });
+  });
+
+  outlet.addEventListener('click', (event) => {
+    const actionEl = event.target.closest('[data-action]');
+    if (!actionEl) return;
+
+    const action = actionEl.dataset.action;
+    if (action === 'toggle-favorite') {
+      toggleFavorite(actionEl.dataset.carId);
+    } else if (action === 'compare') {
+      const res = toggleCompare(actionEl.dataset.carId);
+      if (res.limitReached && alertEl) {
+        alertEl.innerHTML = `
+          <div role="alert" class="alert alert-warning shadow-sm">
+            <span>Можно сравнить не более 3 автомобилей одновременно.</span>
+          </div>
+        `;
+      }
+    } else if (action === 'load-more') {
+      visibleCount += PAGE_SIZE;
+      renderList();
+    } else if (action === 'reset-filters') {
+      visibleCount = PAGE_SIZE;
+      if (searchEl) searchEl.value = '';
+      resetFilters();
+    } else if (action === 'retry-load') {
+      loadInitialData({ force: true });
+    }
+  });
+
+  const unsubscribe = store.subscribe(() => {
+    if (!document.body.contains(outlet)) {
+      unsubscribe();
+      return;
+    }
+    renderList();
+  });
+
+  syncCurrencyButtons();
+  await loadInitialData();
+  renderList();
+
+  return unsubscribe;
+}
+
+export default renderCatalogPage;
