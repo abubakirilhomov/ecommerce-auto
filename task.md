@@ -26,9 +26,7 @@
   - *Файлы*: `src/core/store.js`, `src/services/carsService.js`, `src/services/dealersService.js`
 - [x] **T-112**: Создать сервис заявок `src/services/ordersService.js` (CRUD для `/orders`: создание брони/тест-драйва, получение заявок по `dealerId`) и добавить обработчик 404/ошибок API в `src/app.js`.
   - *Файлы*: `src/services/ordersService.js`, `src/app.js`
-- [x] **T-113**: Добавить `selectDealerById(id)` и `getCarWithDealer(carId)` в `src/core/store.js` (+ методы store), а в `src/app.js` — глобальное делегирование кликов по `[data-action="toggle-favorite"]`.
-  - *Файлы*: `src/core/store.js`, `src/app.js`
-- [ ] **T-113**: Добавить селектор `selectDealerById(id)` и хелпер `getCarWithDealer(carId)` в `src/core/store.js`, а также подключить обработку кликов по кнопке «Избранное» (`data-action="toggle-favorite"`) через делегирование событий + ревью PR команды в `dev`.
+- [x] **T-113**: Добавить селектор `selectDealerById(id)` и хелпер `getCarWithDealer(carId)` в `src/core/store.js` (+ методы store), а в `src/app.js` — глобальное делегирование кликов по `[data-action="toggle-favorite"]`.
   - *Файлы*: `src/core/store.js`, `src/app.js`
 
 ### 🎨 Руфина (12 лет — UI/UX и Визуал)
