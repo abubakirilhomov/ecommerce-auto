@@ -5,6 +5,7 @@ import { renderToContainer } from './core/component.js';
 import { authService, USER_ROLES } from './services/authService.js';
 import { renderAuthPage } from './pages/AuthPage.js';
 import { renderCatalogPage } from './pages/CatalogPage.js';
+import { renderCarDetailsPage } from './pages/CarDetailsPage.js';
 import { escapeHtml } from './utils/sanitize.js';
 import { initInstallPrompt } from './components/ui/InstallPrompt.js';
 import { mountHeader } from './components/layout/Header.js';
@@ -113,7 +114,7 @@ function bootstrap() {
     [
       { path: '/', render: renderStarterHome },
       { path: '/catalog', render: renderCatalogPage },
-      { path: '/cars/:id', render: renderPlaceholderPage('Детальная страница авто', 'Раздел в разработке (Ислом)') },
+      { path: '/cars/:id', render: renderCarDetailsPage },
       { path: '/compare', render: renderPlaceholderPage('Сравнение авто', 'Раздел в разработке (Миразим)') },
       { path: '/favorites', render: renderPlaceholderPage('Избранное', 'Раздел в разработке (Ахмаджон)') },
       { path: '/checkout/:id', render: renderPlaceholderPage('Оформление заявки', 'Раздел в разработке (Ахмаджон)') },

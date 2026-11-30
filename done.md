@@ -118,3 +118,14 @@
   - Подключен `renderCatalogPage` к маршруту `/catalog` в `src/app.js`.
 - **Как проверено**:
   - `npm run build` (`vite build`) выполнен успешно.
+
+### [T-203] Детальная страница авто `CarDetailsPage.js` + галерея `CarGallery.js`
+- **Исполнитель**: Ислом
+- **Ветка**: `feat/islom-car-details`
+- **Дата**: 2026-11-30
+- **Что сделано**:
+  - Создан `src/components/cars/CarGallery.js`: галерея на Swiper.js (Navigation, Pagination, Thumbs), безопасные URL через `sanitizeUrl`, fallback на `car-placeholder.svg`, функции `CarGallery()` (рендер HTML) и `initCarGallery()` (монтирование + cleanup).
+  - Создан `src/pages/CarDetailsPage.js` (`renderCarDetailsPage`): загрузка через `loadInitialData()`, хлебные крошки, цены `priceUZS`/`priceUSD` через `formatters.js`, таблица характеристик из `specs`, блок дилера, кнопки «Избранное» и «Сравнить», маршрут `/cars/:id` с `params.id` через роутер. Весь вывод экранирован через `escapeHtml`.
+  - Подключён `renderCarDetailsPage` к маршруту `/cars/:id` в `src/app.js`.
+- **Как проверено**:
+  - `npm run build` (`vite build`) выполнен успешно.
