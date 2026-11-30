@@ -104,17 +104,16 @@
 - **Ветка**: `feat/amirkhon-orders-service`
 - **Дата**: 2026-11-30
 - **Что сделано**:
-  - Создан `src/services/ordersService.js` — полный CRUD для `/orders`:
-    - `getAllOrders(filters?)` — все заявки с опциональной фильтрацией по `dealerId`, `status`, `type`, `carId`.
-    - `getOrdersByDealer(dealerId)` — ярлык для заявок конкретного автосалона.
-    - `getOrderById(id)` — одна заявка по id.
-    - `createOrder(data)` — создание новой заявки (тип: `purchase` / `reserve` / `test-drive`), автоматически добавляет `status: 'pending'` и `createdAt`.
-    - `updateOrder(id, patch)` — PATCH-обновление (например, смена статуса на `confirmed` / `cancelled`).
-    - `deleteOrder(id)` — удаление заявки.
-  - В `src/app.js`:
-    - Добавлен `render404Page(outlet, params)` — полноценная 404-страница с кодом, сообщением, отображением неверного маршрута и кнопками навигации. Подключена в маршрут `*`.
-    - Добавлен `renderApiErrorPage(error, outlet)` — DaisyUI `alert alert-error` баннер с сообщением ошибки и кнопкой «Повторить»; вызывается в `catch` внутри `renderStarterHome`.
-    - Оборачивает `renderStarterHome` в `try/catch`, чтобы любой сбой `loadInitialData()` показывал баннер, а не белый экран.
-    - Добавлен реэкспорт функций `ordersService` для использования в `CheckoutPage` и `DealerPage`.
+  - Создан `src/services/ordersService.js` (CRUD для `/orders`), в `src/app.js` добавлены `render404Page` и `renderApiErrorPage`.
 - **Как проверено**:
   - `npm run build` выполнен успешно; 404-страница проверена по маршруту `#/nonexistent`; баннер ошибки появляется при недоступном `json-server`.
+
+### [T-201] Форматтеры цен (UZS / USD), пробега и компонент `CarCard.js`
+- **Исполнитель**: Ислом
+- **Ветка**: `feat/islom-car-card`
+- **Дата**: 2026-11-30
+- **Что сделано**:
+  - Создан `src/utils/formatters.js`: `formatUzsPrice`, `formatUsdPrice`, `formatPrice`, `convertUsdToUzs`, `formatMileage`, `DEFAULT_USD_TO_UZS_RATE`.
+  - Создан `src/components/cars/CarCard.js`: компонент карточки авто на DaisyUI по схеме `server/db.json` (`priceUZS`, `priceUSD`, `images[0]` с fallback `/images/car-placeholder.svg`, `fuelType`, `bodyType`, `transmission`, `mileage`, `city`, `year`, `brand`, `model`, ссылка `#/cars/${id}`), с экранированием через `escapeHtml` и `sanitizeUrl` из `src/utils/sanitize.js`.
+- **Как проверено**:
+  - `npm run build` прошел успешно; `CarCard` и `formatters` проверены на данных `server/db.json` и XSS-строках через Node.js.

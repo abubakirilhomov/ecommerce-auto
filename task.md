@@ -26,6 +26,8 @@
   - *Файлы*: `src/core/store.js`, `src/services/carsService.js`, `src/services/dealersService.js`
 - [x] **T-112**: Создать сервис заявок `src/services/ordersService.js` (CRUD для `/orders`: создание брони/тест-драйва, получение заявок по `dealerId`) и добавить обработчик 404/ошибок API в `src/app.js`.
   - *Файлы*: `src/services/ordersService.js`, `src/app.js`
+- [ ] **T-113**: Добавить селектор `selectDealerById(id)` и хелпер `getCarWithDealer(carId)` в `src/core/store.js`, а также подключить обработку кликов по кнопке «Избранное» (`data-action="toggle-favorite"`) через делегирование событий + ревью PR команды в `dev`.
+  - *Файлы*: `src/core/store.js`, `src/app.js`
 
 ### 🎨 Руфина (12 лет — UI/UX и Визуал)
 *Фокус: красота, цвета, иллюстрации/иконки, гармония интерфейса.*
@@ -49,7 +51,7 @@
 
 ### 🎬 Ислом (13 лет — Каталог и Медиа)
 *Фокус: машины, характеристики, фото-галереи и визуальная подача авто.*
-- [ ] **T-201** *(Переделать: не загружать `auto.zip`, создать ветку `feat/islom-car-card` от `dev`)*: Компонент карточки авто (`CarCard.js`) и форматтеры цен в UZS/USD и пробега (`formatters.js`).
+- [x] **T-201** *(Переделать: не загружать `auto.zip`, создать ветку `feat/islom-car-card` от `dev`)*: Компонент карточки авто (`CarCard.js`) и форматтеры цен в UZS/USD и пробега (`formatters.js`).
   - *Файлы*: `src/components/cars/CarCard.js`, `src/utils/formatters.js`
 - [ ] **T-202**: Страница каталога (`CatalogPage.js`) с сеткой авто, пагинацией/загрузкой и состоянием «Ничего не найдено».
   - *Файлы*: `src/pages/CatalogPage.js`
