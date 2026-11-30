@@ -117,3 +117,19 @@
   - Создан `src/components/cars/CarCard.js`: компонент карточки авто на DaisyUI по схеме `server/db.json` (`priceUZS`, `priceUSD`, `images[0]` с fallback `/images/car-placeholder.svg`, `fuelType`, `bodyType`, `transmission`, `mileage`, `city`, `year`, `brand`, `model`, ссылка `#/cars/${id}`), с экранированием через `escapeHtml` и `sanitizeUrl` из `src/utils/sanitize.js`.
 - **Как проверено**:
   - `npm run build` прошел успешно; `CarCard` и `formatters` проверены на данных `server/db.json` и XSS-строках через Node.js.
+
+### [T-113] Селектор `selectDealerById`, хелпер `getCarWithDealer` и делегирование избранного
+- **Исполнитель**: Амирхон
+- **Ветка**: `feat/amirkhon-store-dealer`
+- **Дата**: 2026-11-30
+- **Что сделано**:
+  - В `src/core/store.js` добавлены:
+    - `selectDealerById(id, state?)` — функция-селектор, возвращает объект автосалона по id.
+    - `getCarWithDealer(carId, state?)` — хелпер, возвращает `{ car, dealer }` одним вызовом; возвращает `null` если авто не найден.
+    - `store.getDealerById(id)` и `store.getCarWithDealer(carId)` — методы-дубли на экземпляре store для удобства.
+  - В `src/app.js` добавлены:
+    - Импорты `toggleFavorite` из `./core/store.js` и `eventBus` из `./core/eventBus.js`.
+    - Функция `initFavoriteDelegation()` — один глобальный `click`-слушатель на `document`, перехватывает клики по любому элементу с `data-action="toggle-favorite"` и `data-car-id`, вызывает `toggleFavorite(carId)`, эмитит событие `'favorite-change'` в `eventBus` с `{ carId, added, favorites }`, обновляет `aria-label` и `aria-pressed` кнопки.
+    - Вызов `initFavoriteDelegation()` внутри `bootstrap()`.
+- **Как проверено**:
+  - `npm run build` выполнен успешно (22 модуля, 1.88 с, без ошибок и предупреждений).

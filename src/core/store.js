@@ -129,6 +129,15 @@ class Store {
     return loadInitialData(options);
   }
 
+  // T-113: методы-дубли для selectDealerById и getCarWithDealer
+  getDealerById(id) {
+    return selectDealerById(id);
+  }
+
+  getCarWithDealer(carId) {
+    return getCarWithDealer(carId);
+  }
+
   persist() {
     try {
       localStorage.setItem(FAVORITES_KEY, JSON.stringify(this.state.favorites));
@@ -239,6 +248,32 @@ export function selectCompareCars(state = store.getState()) {
   const compareList = Array.isArray(state.compareList) ? state.compareList : [];
   const carsById = new Map(cars.map((car) => [car.id, car]));
   return compareList.slice(0, MAX_COMPARE_ITEMS).map((id) => carsById.get(id)).filter(Boolean);
+}
+
+/**
+ * T-113: Возвращает автосалон по его id из store.
+ * @param {string} id — id автосалона (например, 'dealer-1')
+ * @param {Object} [state]
+ * @returns {Object|undefined}
+ */
+export function selectDealerById(id, state = store.getState()) {
+  const dealers = Array.isArray(state.dealers) ? state.dealers : [];
+  return dealers.find((dealer) => dealer.id === id);
+}
+
+/**
+ * T-113: Возвращает автомобиль вместе с объектом его автосалона.
+ * Удобно для страниц карточки авто и оформления заявки.
+ * @param {string} carId — id автомобиля
+ * @param {Object} [state]
+ * @returns {{ car: Object, dealer: Object|undefined }|null} null если авто не найден
+ */
+export function getCarWithDealer(carId, state = store.getState()) {
+  const cars = Array.isArray(state.cars) ? state.cars : [];
+  const car = cars.find((c) => c.id === carId);
+  if (!car) return null;
+  const dealer = selectDealerById(car.dealerId, state);
+  return { car, dealer };
 }
 
 /**

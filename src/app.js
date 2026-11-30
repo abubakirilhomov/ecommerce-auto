@@ -1,7 +1,8 @@
 import './styles/main.css';
 import { Router } from './core/router.js';
-import { store, setTheme, loadInitialData } from './core/store.js';
+import { store, setTheme, loadInitialData, toggleFavorite } from './core/store.js';
 import { renderToContainer } from './core/component.js';
+import { eventBus } from './core/eventBus.js';
 import { authService, USER_ROLES } from './services/authService.js';
 import { renderAuthPage } from './pages/AuthPage.js';
 import { escapeHtml } from './utils/sanitize.js';
@@ -163,12 +164,48 @@ function protectDealerRoute(renderDealerRoute) {
   };
 }
 
+/**
+ * T-113: Глобальный обработчик кликов по кнопкам «В избранное».
+ *
+ * Вместо того чтобы вешать onclick на каждую карточку по отдельности,
+ * мы вешаем ОДИН слушатель на весь document. Это называется «делегирование событий».
+ * Когда пользователь кликает кнопку с data-action="toggle-favorite",
+ * мы читаем carId из data-car-id, вызываем toggleFavorite() и
+ * оповещаем шину событий (eventBus), чтобы Header обновил счётчик ♥.
+ */
+function initFavoriteDelegation() {
+  document.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-action="toggle-favorite"]');
+    if (!btn) return;
+
+    const carId = btn.dataset.carId;
+    if (!carId) return;
+
+    const added = toggleFavorite(carId);
+
+    // Уведомляем шину событий: Header слушает 'favorite-change' для обновления счётчика
+    eventBus.emit('favorite-change', {
+      carId,
+      added,
+      favorites: store.getState().favorites,
+    });
+
+    // Визуальная обратная связь: меняем aria-label кнопки без перерендера страницы
+    btn.setAttribute('aria-label', added ? 'Удалить из избранного' : 'Добавить в избранное');
+    btn.setAttribute('aria-pressed', String(added));
+  });
+}
+
 function bootstrap() {
   setTheme(store.getState().theme);
   mountHeader(document.getElementById('app-header'));
   mountMobileNav();
   mountFooter(document.getElementById('app-footer'));
   initInstallPrompt();
+
+  // T-113: Глобальное делегирование кликов по кнопкам [data-action="toggle-favorite"].
+  // Работает для ЛЮБОЙ карточки на любой странице — не нужно вешать обработчик в каждом компоненте.
+  initFavoriteDelegation();
 
   const appOutlet = document.getElementById('app');
   const router = new Router(
