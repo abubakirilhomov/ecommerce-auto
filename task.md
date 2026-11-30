@@ -8,6 +8,21 @@
 
 ---
 
+## 🎯 План до следующего урока (+1 день перерыва)
+
+| Ученик | Главная задача | Ветка (от `dev`) | Основные файлы |
+| :--- | :--- | :--- | :--- |
+| **Амирхон** | **T-115**: Страница автосалонов `/dealers` | `feat/amirkhon-dealers-page` | `src/pages/DealersPage.js`, `src/app.js` |
+| **Ислом** | **T-207**: Похожие авто + кнопка заявки в `CarDetailsPage` | `feat/islom-similar-cars` | `src/pages/CarDetailsPage.js` |
+| **Абдуллох** | **T-306**: Аудит безопасности и автотесты `tests/security.test.js` | `feat/abdulloh-security-tests` | `tests/security.test.js`, `package.json` |
+| **Руфина** | **T-307** (`Modal.js`) + **T-107** (SVG-логотипы автосалонов) | `feat/rufina-modal-polish` | `src/components/ui/Modal.js`, `public/images/*` |
+| **Миразим** | **T-204** (`HomePage.js` + GSAP) → затем **T-205** (`CarFilters.js`) | `feat/mirazim-gsap-home` | `src/utils/animations.js`, `src/pages/HomePage.js` |
+| **Ахмаджон** | **T-301** (`Toast.js` + `FavoritesPage.js`) → затем **T-302** | `feat/akhmadjon-toast-favorites` | `src/components/ui/Toast.js`, `src/pages/FavoritesPage.js` |
+
+> **Напоминание**: все ветки создаются строго через `git checkout dev && git pull origin dev && git checkout -b feat/...`, а PR открываются только в `dev`.
+
+---
+
 ## 🚀 Спринт 1: Фундамент и запуск проекта
 
 ### 👑 Амирхон (16 лет — Архитектор / Тимлид)
