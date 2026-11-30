@@ -24,7 +24,7 @@
   - *Файлы*: `src/core/store.js`, `src/services/carsService.js`
 - [x] **T-111**: Добавить `setTheme(theme)` и `loadInitialData()` (параллельная загрузка `cars` и `dealers` с обработкой ошибок) + ревью PR команды строго в ветку `dev`.
   - *Файлы*: `src/core/store.js`, `src/services/carsService.js`, `src/services/dealersService.js`
-- [ ] **T-112**: Создать сервис заявок `src/services/ordersService.js` (CRUD для `/orders`: создание брони/тест-драйва, получение заявок по `dealerId`) и добавить обработчик 404/ошибок API в `src/app.js`.
+- [x] **T-112**: Создать сервис заявок `src/services/ordersService.js` (CRUD для `/orders`: создание брони/тест-драйва, получение заявок по `dealerId`) и добавить обработчик 404/ошибок API в `src/app.js`.
   - *Файлы*: `src/services/ordersService.js`, `src/app.js`
 
 ### 🎨 Руфина (12 лет — UI/UX и Визуал)

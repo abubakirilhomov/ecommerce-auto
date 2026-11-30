@@ -9,44 +9,51 @@ import { initInstallPrompt } from './components/ui/InstallPrompt.js';
 import { mountHeader } from './components/layout/Header.js';
 import { mountMobileNav } from './components/layout/MobileNav.js';
 import { mountFooter } from './components/layout/Footer.js';
+// T-112: импорт сервиса заявок (используется CheckoutPage и DealerPage)
+export { createOrder, getOrdersByDealer, updateOrder, deleteOrder } from './services/ordersService.js';
 
 /**
  * Стартовая страница-заглушка для проверки работы ядра и API.
  */
 async function renderStarterHome(outlet) {
-  const result = await loadInitialData({ force: true });
-  const apiStatus = result.ok
-    ? `API подключен (${result.cars.length} авто, ${result.dealers.length} автосалонов)`
-    : result.error || 'json-server не запущен (запустите: npm run server)';
+  try {
+    const result = await loadInitialData({ force: true });
+    const apiStatus = result.ok
+      ? `API подключен (${result.cars.length} авто, ${result.dealers.length} автосалонов)`
+      : result.error || 'json-server не запущен (запустите: npm run server)';
 
-  const showcaseImage = '/images/hero-showcase.svg';
+    const showcaseImage = '/images/hero-showcase.svg';
 
-  renderToContainer(
-    outlet,
-    `
-      <section class="hero bg-base-100 rounded-2xl shadow-md p-6 md:p-10">
-        <div class="hero-content flex-col lg:flex-row-reverse gap-8 w-full justify-between">
-          <img
-            src="${escapeHtml(showcaseImage)}"
-            alt="AutoUz Showcase"
-            class="w-full max-w-md rounded-xl shadow-lg object-cover aspect-video"
-          />
-          <div class="max-w-xl text-center lg:text-left">
-            <div class="badge badge-primary badge-outline mb-3">Фундамент готов</div>
-            <h1 class="text-3xl md:text-4xl font-bold mb-4">AutoUz — Маркетплейс автосалонов</h1>
-            <p class="opacity-80 mb-6">
-              SPA-ядро, роутер, Store и API-клиент настроены. Статус базы:
-              <span class="font-semibold">${escapeHtml(apiStatus)}</span>
-            </p>
-            <div class="flex flex-wrap justify-center lg:justify-start gap-3">
-              <a href="#/catalog" class="btn btn-primary">Перейти в каталог</a>
-              <a href="#/dealer" class="btn btn-outline">Кабинет автосалона</a>
+    renderToContainer(
+      outlet,
+      `
+        <section class="hero bg-base-100 rounded-2xl shadow-md p-6 md:p-10">
+          <div class="hero-content flex-col lg:flex-row-reverse gap-8 w-full justify-between">
+            <img
+              src="${escapeHtml(showcaseImage)}"
+              alt="AutoUz Showcase"
+              class="w-full max-w-md rounded-xl shadow-lg object-cover aspect-video"
+            />
+            <div class="max-w-xl text-center lg:text-left">
+              <div class="badge badge-primary badge-outline mb-3">Фундамент готов</div>
+              <h1 class="text-3xl md:text-4xl font-bold mb-4">AutoUz — Маркетплейс автосалонов</h1>
+              <p class="opacity-80 mb-6">
+                SPA-ядро, роутер, Store и API-клиент настроены. Статус базы:
+                <span class="font-semibold">${escapeHtml(apiStatus)}</span>
+              </p>
+              <div class="flex flex-wrap justify-center lg:justify-start gap-3">
+                <a href="#/catalog" class="btn btn-primary">Перейти в каталог</a>
+                <a href="#/dealer" class="btn btn-outline">Кабинет автосалона</a>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
-    `
-  );
+        </section>
+      `
+    );
+  } catch (err) {
+    // T-112: глобальный обработчик ошибок API — показываем понятный баннер
+    renderApiErrorPage(err, outlet);
+  }
 }
 
 function renderPlaceholderPage(title, ownerHint) {
@@ -61,6 +68,62 @@ function renderPlaceholderPage(title, ownerHint) {
       `
     );
   };
+}
+
+/**
+ * T-112: Отображает страницу 404 с понятным UI и ссылкой на главную.
+ * Вызывается роутером при маршруте '*'.
+ * @param {HTMLElement} outlet
+ * @param {Object} [params]
+ * @param {string} [params.path] — несуществующий путь (передаётся роутером)
+ */
+function render404Page(outlet, params = {}) {
+  const badPath = escapeHtml(params.path || window.location.hash || '');
+  renderToContainer(
+    outlet,
+    `
+      <div class="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
+        <div class="text-8xl font-black text-primary opacity-20 select-none mb-4">404</div>
+        <h2 class="text-3xl font-bold mb-3">Страница не найдена</h2>
+        <p class="opacity-70 mb-2 max-w-md">
+          Маршрут <code class="bg-base-200 px-2 py-0.5 rounded text-sm">${badPath}</code>
+          не существует в AutoUz.
+        </p>
+        <p class="opacity-50 text-sm mb-8">Проверьте адрес или вернитесь на главную.</p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <a href="#/" class="btn btn-primary">На главную</a>
+          <a href="#/catalog" class="btn btn-outline">Каталог авто</a>
+        </div>
+      </div>
+    `
+  );
+}
+
+/**
+ * T-112: Глобальный обработчик ошибок API — показывает баннер поверх страницы.
+ * Вызывается при критических сбоях (например, сервер недоступен).
+ * @param {Error} error
+ * @param {HTMLElement} outlet
+ */
+function renderApiErrorPage(error, outlet) {
+  const message = escapeHtml(error?.message || 'Неизвестная ошибка сервера');
+  renderToContainer(
+    outlet,
+    `
+      <div class="alert alert-error shadow-lg max-w-2xl mx-auto mt-10">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div class="text-left">
+          <h3 class="font-bold">Ошибка подключения к серверу</h3>
+          <p class="text-sm opacity-90">${message}</p>
+          <p class="text-xs opacity-70 mt-1">Убедитесь, что json-server запущен: <code>npm run server</code></p>
+        </div>
+        <button class="btn btn-sm btn-ghost" onclick="window.location.reload()">Повторить</button>
+      </div>
+    `
+  );
 }
 
 /**
@@ -123,7 +186,8 @@ function bootstrap() {
         ),
       },
       { path: '/auth', render: renderAuthPage },
-      { path: '*', render: renderPlaceholderPage('404 — Страница не найдена', 'Проверьте адрес маршрута') },
+      // T-112: полноценный 404-обработчик вместо заглушки
+      { path: '*', render: render404Page },
     ],
     appOutlet
   );

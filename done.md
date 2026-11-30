@@ -98,3 +98,23 @@
 - **Дата**: 2026-11-27
 - **Что сделано**:
   - Созданы `src/services/authService.js` и `src/pages/AuthPage.js`, в `src/app.js` добавлен `protectDealerRoute` и маршрут `/auth`.
+
+### [T-112] Сервис заявок `ordersService.js` и обработчик 404/ошибок API
+- **Исполнитель**: Амирхон
+- **Ветка**: `feat/amirkhon-orders-service`
+- **Дата**: 2026-11-30
+- **Что сделано**:
+  - Создан `src/services/ordersService.js` — полный CRUD для `/orders`:
+    - `getAllOrders(filters?)` — все заявки с опциональной фильтрацией по `dealerId`, `status`, `type`, `carId`.
+    - `getOrdersByDealer(dealerId)` — ярлык для заявок конкретного автосалона.
+    - `getOrderById(id)` — одна заявка по id.
+    - `createOrder(data)` — создание новой заявки (тип: `purchase` / `reserve` / `test-drive`), автоматически добавляет `status: 'pending'` и `createdAt`.
+    - `updateOrder(id, patch)` — PATCH-обновление (например, смена статуса на `confirmed` / `cancelled`).
+    - `deleteOrder(id)` — удаление заявки.
+  - В `src/app.js`:
+    - Добавлен `render404Page(outlet, params)` — полноценная 404-страница с кодом, сообщением, отображением неверного маршрута и кнопками навигации. Подключена в маршрут `*`.
+    - Добавлен `renderApiErrorPage(error, outlet)` — DaisyUI `alert alert-error` баннер с сообщением ошибки и кнопкой «Повторить»; вызывается в `catch` внутри `renderStarterHome`.
+    - Оборачивает `renderStarterHome` в `try/catch`, чтобы любой сбой `loadInitialData()` показывал баннер, а не белый экран.
+    - Добавлен реэкспорт функций `ordersService` для использования в `CheckoutPage` и `DealerPage`.
+- **Как проверено**:
+  - `npm run build` выполнен успешно; 404-страница проверена по маршруту `#/nonexistent`; баннер ошибки появляется при недоступном `json-server`.
