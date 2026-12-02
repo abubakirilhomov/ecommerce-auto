@@ -4,7 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { escapeHtml, sanitizeText, sanitizeUrl } from '../src/utils/sanitize.js';
+import { escapeHtml, sanitizeImageSrc, sanitizeText, sanitizeUrl } from '../src/utils/sanitize.js';
+import {
+  calculateResizedDimensions,
+  validateImageFile,
+} from '../src/services/uploadService.js';
 import {
   isNonEmpty,
   isValidEmail,
@@ -106,6 +110,55 @@ describe('sanitize.js — защита от XSS', () => {
   it('sanitizeText очищает управляющие символы и пробелы по краям', () => {
     assert.equal(sanitizeText('  Chevrolet\u0000 Malibu \u001F '), 'Chevrolet Malibu');
     assert.equal(sanitizeText(null), '');
+  });
+
+  it('sanitizeImageSrc разрешает только http/https, /... и растровые data:image base64', () => {
+    assert.equal(
+      sanitizeImageSrc('https://images.unsplash.com/car.jpg'),
+      'https://images.unsplash.com/car.jpg'
+    );
+    assert.equal(sanitizeImageSrc('/images/malibu-1.jpg'), '/images/malibu-1.jpg');
+    assert.equal(
+      sanitizeImageSrc('data:image/jpeg;base64,/9j/4AAQSkZJRg=='),
+      'data:image/jpeg;base64,/9j/4AAQSkZJRg=='
+    );
+    assert.equal(
+      sanitizeImageSrc('data:image/png;base64,iVBORw0KGgo='),
+      'data:image/png;base64,iVBORw0KGgo='
+    );
+    assert.equal(
+      sanitizeImageSrc('data:image/webp;base64,UklGRh4AAABXRUJQ'),
+      'data:image/webp;base64,UklGRh4AAABXRUJQ'
+    );
+
+    // Блокируем svg+xml, html, javascript:, tel:, //evil.com
+    assert.equal(sanitizeImageSrc('data:image/svg+xml;base64,PHN2Zz4='), '');
+    assert.equal(sanitizeImageSrc('data:image/svg+xml,<svg onload=alert(1)>', '/fallback.svg'), '/fallback.svg');
+    assert.equal(sanitizeImageSrc('data:text/html,<script>alert(1)</script>'), '');
+    assert.equal(sanitizeImageSrc('javascript:alert(1)'), '');
+    assert.equal(sanitizeImageSrc('tel:+998901234567'), '');
+    assert.equal(sanitizeImageSrc('//evil.com/car.png'), '');
+    assert.equal(sanitizeImageSrc('#anchor'), '');
+  });
+});
+
+describe('uploadService.js — проверка фото и расчёт размеров', () => {
+  it('validateImageFile принимает JPG/PNG/WebP и отклоняет SVG/пустые/слишком большие файлы', () => {
+    assert.equal(validateImageFile({ type: 'image/jpeg', size: 1024 }).valid, true);
+    assert.equal(validateImageFile({ type: 'image/png', size: 2048 }).valid, true);
+    assert.equal(validateImageFile({ type: 'image/webp', size: 4096 }).valid, true);
+
+    assert.equal(validateImageFile(null).valid, false);
+    assert.equal(validateImageFile({ type: 'image/svg+xml', size: 512 }).valid, false);
+    assert.equal(validateImageFile({ type: 'text/html', size: 512 }).valid, false);
+    assert.equal(validateImageFile({ type: 'image/jpeg', size: 0 }).valid, false);
+    assert.equal(validateImageFile({ type: 'image/jpeg', size: 15 * 1024 * 1024 }).valid, false);
+  });
+
+  it('calculateResizedDimensions масштабирует до 900px с сохранением пропорций', () => {
+    assert.deepEqual(calculateResizedDimensions(800, 600, 900), { width: 800, height: 600 });
+    assert.deepEqual(calculateResizedDimensions(1800, 1200, 900), { width: 900, height: 600 });
+    assert.deepEqual(calculateResizedDimensions(1200, 1800, 900), { width: 600, height: 900 });
   });
 });
 

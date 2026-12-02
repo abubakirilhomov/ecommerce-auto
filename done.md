@@ -301,3 +301,14 @@
   - В [package.json](package.json) добавлен скрипт `test:security` (`node --test tests/security.test.js`).
 - **Как проверено**:
   - Ожидает локального запуска `npm.cmd run test:security` и `npm.cmd run build` перед созданием PR.
+
+### [T-312] Безопасная загрузка фото автосалонами (`uploadService.js` + `sanitizeImageSrc`)
+- **Исполнитель**: Абдуллох
+- **Ветка**: `feat/abdulloh-image-upload`
+- **Дата**: 2026-12-02
+- **Что сделано**:
+  - В [src/utils/sanitize.js](src/utils/sanitize.js) добавлена функция `sanitizeImageSrc(value, fallback)`: разрешает только `http:`, `https:`, относительные пути (`/`, `./`, `../`) и растровые `data:image/(jpeg|png|webp);base64,...`, блокируя `data:image/svg+xml`, `data:text/html`, `javascript:`, `//...` и управляющие символы.
+  - Создан сервис [src/services/uploadService.js](src/services/uploadService.js): валидация файла `validateImageFile()` (JPG/PNG/WebP до 10 МБ), пропорциональный расчёт размеров `calculateResizedDimensions()` до `900px`, сжатие через `<canvas>` `compressImageToDataUrl()` (WebP/JPEG Data URL) и `uploadService.uploadCarPhoto` / `uploadCarAngles` (для 4 ракурсов `front`, `right`, `back`, `left`, с комментарием-заделом под `POST /api/upload` в Express).
+  - В [tests/security.test.js](tests/security.test.js) добавлены автотесты для `sanitizeImageSrc`, `validateImageFile` и `calculateResizedDimensions`.
+- **Как проверено**:
+  - Ожидает локального запуска `npm.cmd run test:security` и `npm.cmd run build`.

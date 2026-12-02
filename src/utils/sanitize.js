@@ -8,6 +8,7 @@ const HTML_ESCAPE_MAP = {
 
 const ALLOWED_URL_PROTOCOLS = new Set(['http:', 'https:', 'tel:', 'mailto:']);
 const SAFE_RELATIVE_URL_RE = /^(?:\/(?!\/)|\.\/|\.\.\/|#)/;
+const SAFE_RASTER_DATA_URI_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i;
 const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F]/g;
 
 /**
@@ -61,6 +62,32 @@ export function sanitizeUrl(value, fallback = '', options = {}) {
   } catch {
     return fallback;
   }
+}
+
+/**
+ * Проверяет и очищает URL изображения (`src`) для защиты от XSS.
+ * Разрешает только `http:`, `https:`, относительные пути (`/`, `./`, `../`)
+ * и растровые `data:image/(jpeg|png|webp);base64,...`, блокируя `svg+xml` и `html`.
+ * @param {*} value - исходный адрес изображения
+ * @param {string} [fallback=''] - заглушка, если источник небезопасен
+ * @returns {string}
+ */
+export function sanitizeImageSrc(value, fallback = '') {
+  if (typeof value !== 'string') return fallback;
+
+  const cleaned = value.replace(CONTROL_CHARS_RE, '').trim();
+  if (!cleaned || cleaned.startsWith('//') || cleaned.startsWith('#')) {
+    return fallback;
+  }
+
+  if (/^data:/i.test(cleaned)) {
+    return SAFE_RASTER_DATA_URI_RE.test(cleaned) ? cleaned : fallback;
+  }
+
+  return sanitizeUrl(cleaned, fallback, {
+    allowRelative: true,
+    allowedProtocols: ['http:', 'https:'],
+  });
 }
 
 /**
