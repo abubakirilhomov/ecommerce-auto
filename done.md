@@ -292,3 +292,13 @@
   - В [package.json](package.json) добавлен скрипт `test:security` (`node --test tests/security.test.js`).
 - **Как проверено**:
   - Ожидает локального запуска `npm.cmd run test:security` и `npm.cmd run build` перед созданием PR.
+
+### [T-310] Автотесты ядра (`tests/store.test.js` + `npm run test`)
+- **Исполнитель**: Абдуллох
+- **Ветка**: `feat/abdulloh-store-tests`
+- **Дата**: 2026-12-02
+- **Что сделано**:
+  - Создан набор автотестов [tests/store.test.js](tests/store.test.js) на `node:test` и `node:assert/strict`: проверяет `selectFilteredCars`, `setFilters`, `resetFilters`, `selectFilterOptions`, `toggleFavorite`, `selectFavoriteCars`, `toggleCompare` (включая лимит 3 в `MAX_COMPARE_ITEMS` и замену после удаления), `selectMarketStats`, `selectDealerById`, `selectCarsByDealer`, `getCarWithDealer`, `setTheme`/`toggleTheme` и `store.subscribe`.
+  - В [package.json](package.json) добавлен скрипт `"test": "node --test tests/store.test.js tests/security.test.js"`.
+- **Как проверено**:
+  - Ожидает локального запуска `npm.cmd run test` и `npm.cmd run build`.
