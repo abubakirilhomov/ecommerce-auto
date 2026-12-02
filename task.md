@@ -47,7 +47,7 @@
   - *Файлы*: `src/core/store.js`, `src/app.js`
 - [x] **T-115**: Создать страницу автосалонов `src/pages/DealersPage.js` (список дилеров из `store`, рейтинг, город, телефон, количество авто через `selectCarsByDealer`) и подключить маршрут `/dealers` в `src/app.js`.
   - *Файлы*: `src/pages/DealersPage.js`, `src/app.js`
-- [ ] **T-116**: Добавить страницу конкретного автосалона `renderDealerDetailsPage` (профиль дилера + сетка его автомобилей через `selectCarsByDealer` и `CarCard.js`) и подключить маршрут `/dealers/:id` в `src/app.js`.
+- [x] **T-116**: Добавить страницу конкретного автосалона `renderDealerDetailsPage` (профиль дилера + сетка его автомобилей через `selectCarsByDealer` и `CarCard.js`) и подключить маршрут `/dealers/:id` в `src/app.js`.
   - *Файлы*: `src/pages/DealersPage.js`, `src/app.js`
 
 ### 🎨 Руфина (12 лет — UI/UX и Визуал)

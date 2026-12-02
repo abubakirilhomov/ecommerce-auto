@@ -1,6 +1,7 @@
 import { renderToContainer } from '../core/component.js';
-import { loadInitialData, selectCarsByDealer, store } from '../core/store.js';
-import { escapeHtml } from '../utils/sanitize.js';
+import { loadInitialData, selectCarsByDealer, selectDealerById, store } from '../core/store.js';
+import { CarCard } from '../components/cars/CarCard.js';
+import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
 
 // ─── Вспомогательные функции рендера ─────────────────────────────────────────
 
@@ -82,7 +83,7 @@ function DealerCard(dealer, carCount) {
         <!-- Кнопка перехода в каталог этого салона -->
         <div class="card-actions mt-2">
           <a
-            href="#/catalog?dealerId=${escapeHtml(dealer.id)}"
+            href="#/dealers/${escapeHtml(encodeURIComponent(String(dealer.id)))}"
             class="btn btn-primary btn-sm w-full"
             aria-label="Смотреть авто салона ${escapeHtml(dealer.name)}"
           >
@@ -207,6 +208,99 @@ export async function renderDealersPage(outlet) {
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           ${dealerCards}
         </div>
+      </section>
+    `
+  );
+}
+
+/**
+ * T-116: Страница профиля автосалона и его автомобилей.
+ * @param {HTMLElement} outlet
+ * @param {{ id?: string }} params — параметры маршрута
+ */
+export async function renderDealerDetailsPage(outlet, params = {}) {
+  renderToContainer(
+    outlet,
+    `
+      <section class="max-w-6xl mx-auto px-4 py-8">
+        <div class="h-8 w-56 rounded bg-base-300 animate-pulse mb-6"></div>
+        <div class="card bg-base-100 border border-base-200 shadow-sm animate-pulse">
+          <div class="card-body gap-4">
+            <div class="h-7 w-2/3 rounded bg-base-300"></div>
+            <div class="h-4 w-1/2 rounded bg-base-300"></div>
+          </div>
+        </div>
+      </section>
+    `
+  );
+
+  const result = await loadInitialData();
+  const state = store.getState();
+  const dealer = selectDealerById(params.id, state);
+
+  if (!dealer) {
+    renderToContainer(
+      outlet,
+      `
+        <section class="max-w-3xl mx-auto px-4 py-12 text-center">
+          <div class="card bg-base-100 border border-base-200 shadow-sm">
+            <div class="card-body items-center">
+              <div class="text-5xl" aria-hidden="true">🏢</div>
+              <h1 class="card-title text-2xl">Автосалон не найден</h1>
+              <p class="opacity-70">Проверьте ссылку или вернитесь к списку автосалонов.</p>
+              <a href="#/dealers" class="btn btn-primary mt-3">Все автосалоны</a>
+            </div>
+          </div>
+        </section>
+      `
+    );
+    return;
+  }
+
+  const cars = selectCarsByDealer(dealer.id, state);
+  const safePhone = sanitizeUrl(`tel:${dealer.phone || ''}`, '#', { allowedProtocols: ['tel:'] });
+  const errorBanner = !result.ok
+    ? `<div class="alert alert-warning mb-6 text-sm"><span>⚠️ Данные могут быть неполными: ${escapeHtml(result.error || '')}</span></div>`
+    : '';
+  const carsContent = cars.length
+    ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">${cars.map((car) => CarCard(car)).join('')}</div>`
+    : `<div class="card bg-base-100 border border-base-200"><div class="card-body text-center"><h3 class="font-semibold">Пока нет автомобилей</h3><p class="text-sm opacity-70">У этого автосалона ещё нет объявлений в каталоге.</p></div></div>`;
+
+  renderToContainer(
+    outlet,
+    `
+      <section class="max-w-6xl mx-auto px-4 py-8">
+        ${errorBanner}
+        <a href="#/dealers" class="link link-hover inline-flex items-center gap-2 mb-6">← Все автосалоны</a>
+        <article class="card bg-base-100 border border-base-200 shadow-sm mb-8">
+          <div class="card-body p-5 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <span class="badge badge-primary badge-outline">Профиль автосалона</span>
+                  ${dealer.verified ? '<span class="badge badge-success badge-sm">Верифицирован</span>' : ''}
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold break-words">${escapeHtml(dealer.name)}</h1>
+                <p class="opacity-70 mt-2">📍 ${escapeHtml(dealer.city || 'Город не указан')}${dealer.address ? `, ${escapeHtml(dealer.address)}` : ''}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-1" aria-label="Рейтинг ${escapeHtml(String(dealer.rating ?? 0))} из 5">
+                  <div class="flex items-center gap-0.5">${renderStars(dealer.rating)}</div>
+                  <span class="font-semibold">${escapeHtml(String(dealer.rating ?? 0))}</span>
+                </div>
+                ${dealer.phone ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(safePhone)}">Позвонить: ${escapeHtml(dealer.phone)}</a>` : ''}
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold">Автомобили автосалона</h2>
+            <p class="text-sm opacity-70 mt-1">В каталоге: ${escapeHtml(String(cars.length))}</p>
+          </div>
+        </div>
+        ${carsContent}
       </section>
     `
   );
