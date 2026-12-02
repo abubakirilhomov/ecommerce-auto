@@ -293,6 +293,29 @@ export function selectCarsByDealer(dealerId, state = store.getState()) {
 }
 
 /**
+ * Собирает основные показатели авторынка из текущего состояния.
+ * @param {Object} [state]
+ * @returns {{ totalCars: number, totalDealers: number, totalCities: number, averagePriceUZS: number }}
+ */
+export function selectMarketStats(state = store.getState()) {
+  const cars = Array.isArray(state.cars) ? state.cars : [];
+  const dealers = Array.isArray(state.dealers) ? state.dealers : [];
+  const prices = cars.map((car) => Number(car.priceUZS)).filter((price) => Number.isFinite(price) && price > 0);
+  const cities = new Set(
+    dealers.map((dealer) => String(dealer.city || '').trim()).filter(Boolean)
+  );
+
+  return {
+    totalCars: cars.length,
+    totalDealers: dealers.length,
+    totalCities: cities.size,
+    averagePriceUZS: prices.length
+      ? Math.round(prices.reduce((sum, price) => sum + price, 0) / prices.length)
+      : 0,
+  };
+}
+
+/**
  * Проверяет, находится ли авто в избранном.
  * @param {string} carId
  * @param {Object} [state]
