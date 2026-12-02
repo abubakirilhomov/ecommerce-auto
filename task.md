@@ -45,7 +45,7 @@
   - *Файлы*: `src/core/store.js`, `src/app.js`
 - [x] **T-114**: Добавить глобальное делегирование кликов по `[data-action="toggle-compare"]` в `src/app.js` (вызов `toggleCompare(carId)`, событие `'compare-change'` в `eventBus`, и `'toast:show'` при `limitReached`) + селектор `selectCarsByDealer(dealerId)` в `src/core/store.js`.
   - *Файлы*: `src/core/store.js`, `src/app.js`
-- [ ] **T-115**: Создать страницу автосалонов `src/pages/DealersPage.js` (список дилеров из `store`, рейтинг, город, телефон, количество авто через `selectCarsByDealer`) и подключить маршрут `/dealers` в `src/app.js`.
+- [x] **T-115**: Создать страницу автосалонов `src/pages/DealersPage.js` (список дилеров из `store`, рейтинг, город, телефон, количество авто через `selectCarsByDealer`) и подключить маршрут `/dealers` в `src/app.js`.
   - *Файлы*: `src/pages/DealersPage.js`, `src/app.js`
 
 ### 🎨 Руфина (12 лет — UI/UX и Визуал)
