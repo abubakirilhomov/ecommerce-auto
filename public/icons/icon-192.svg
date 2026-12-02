@@ -1,6 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" fill="none">
-  <rect width="192" height="192" rx="36" fill="#2563eb"/>
-  <path d="M40 112l16-36c4-8 12-12 20-12h40c8 0 16 4 20 12l16 36v28a8 8 0 01-8 8h-8a8 8 0 01-8-8v-8H64v8a8 8 0 01-8 8h-8a8 8 0 01-8-8v-28z" fill="#ffffff"/>
-  <circle cx="66" cy="112" r="10" fill="#2563eb"/>
-  <circle cx="126" cy="112" r="10" fill="#2563eb"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" fill="none" role="img" aria-label="AutoUz 192x192">
+  <defs>
+    <linearGradient id="pwa192-bg" x1="20" y1="12" x2="172" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#202229" />
+      <stop offset="55%" stop-color="#111217" />
+      <stop offset="100%" stop-color="#07080a" />
+    </linearGradient>
+    <linearGradient id="pwa192-rim" x1="12" y1="12" x2="180" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.65" />
+      <stop offset="40%" stop-color="#d4aa52" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#71717a" stop-opacity="0.55" />
+    </linearGradient>
+    <linearGradient id="pwa192-plat-l" x1="54" y1="38" x2="96" y2="148" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="55%" stop-color="#e4e4e7" />
+      <stop offset="100%" stop-color="#a1a1aa" />
+    </linearGradient>
+    <linearGradient id="pwa192-plat-r" x1="96" y1="38" x2="142" y2="148" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e4e4e7" />
+      <stop offset="55%" stop-color="#a1a1aa" />
+      <stop offset="100%" stop-color="#52525b" />
+    </linearGradient>
+    <linearGradient id="pwa192-gold" x1="36" y1="110" x2="156" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#b88a2e" stop-opacity="0.2" />
+      <stop offset="28%" stop-color="#d4aa52" />
+      <stop offset="50%" stop-color="#fef3c7" />
+      <stop offset="72%" stop-color="#c49438" />
+      <stop offset="100%" stop-color="#b88a2e" stop-opacity="0.2" />
+    </linearGradient>
+  </defs>
+
+  <rect x="6" y="6" width="180" height="180" rx="44" fill="url(#pwa192-bg)" />
+  <rect x="8.5" y="8.5" width="175" height="175" rx="41.5" stroke="url(#pwa192-rim)" stroke-width="3" />
+  <path d="M48 46.5A70.5 70.5 0 0 1 144 46.5" stroke="#d4aa52" stroke-opacity="0.65" stroke-width="3" stroke-linecap="round" />
+
+  <path d="M96 39L52.5 145.5H72.6L96 84.6V39Z" fill="url(#pwa192-plat-l)" />
+  <path d="M96 39L139.5 145.5H119.4L96 84.6V39Z" fill="url(#pwa192-plat-r)" />
+  <path d="M37.5 110.4L76.5 101.4H115.5L154.5 110.4L115.5 117H76.5L37.5 110.4Z" fill="url(#pwa192-gold)" />
+  <path d="M96 39L88.8 56.4H103.2L96 39Z" fill="#ffffff" fill-opacity="0.92" />
 </svg>

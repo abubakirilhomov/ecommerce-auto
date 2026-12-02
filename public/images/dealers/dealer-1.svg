@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="Tashkent Auto Plaza">
+  <defs>
+    <linearGradient id="tap-bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22252e" />
+      <stop offset="55%" stop-color="#111318" />
+      <stop offset="100%" stop-color="#07080a" />
+    </linearGradient>
+    <linearGradient id="tap-rim" x1="8" y1="8" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.65" />
+      <stop offset="40%" stop-color="#d4aa52" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#52525b" stop-opacity="0.55" />
+    </linearGradient>
+    <linearGradient id="tap-gold" x1="28" y1="28" x2="100" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#b88a2e" />
+      <stop offset="50%" stop-color="#f3d88e" />
+      <stop offset="100%" stop-color="#c49438" />
+    </linearGradient>
+    <linearGradient id="tap-platinum" x1="36" y1="30" x2="92" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="60%" stop-color="#d4d4d8" />
+      <stop offset="100%" stop-color="#71717a" />
+    </linearGradient>
+    <radialGradient id="tap-glow" cx="50%" cy="32%" r="58%">
+      <stop offset="0%" stop-color="#d4aa52" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#tap-bg)" />
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#tap-glow)" />
+  <rect x="5.5" y="5.5" width="117" height="117" rx="26.5" stroke="url(#tap-rim)" stroke-width="2" />
+
+  <!-- Внешний щит/портал Plaza -->
+  <path
+    d="M64 20L100 33V65C100 86.5 84.5 101.5 64 109C43.5 101.5 28 86.5 28 65V33L64 20Z"
+    stroke="url(#tap-gold)"
+    stroke-opacity="0.55"
+    stroke-width="2"
+    fill="#14161d"
+    fill-opacity="0.7"
+  />
+
+  <!-- Стилизованные арки и монограмма T + P -->
+  <path d="M40 44H88V52H68V87H60V52H40V44Z" fill="url(#tap-platinum)" />
+  <path d="M44 60L64 49L84 60" stroke="url(#tap-gold)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 76C50 83 57 87 64 90C71 87 78 83 84 76" stroke="url(#tap-gold)" stroke-width="2.5" stroke-linecap="round" />
+
+  <!-- Бриллиантовый акцент сверху -->
+  <path d="M64 26L68 31L64 36L60 31L64 26Z" fill="url(#tap-gold)" />
+</svg>

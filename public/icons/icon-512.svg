@@ -1,6 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" rx="96" fill="#2563eb"/>
-  <path d="M106 298l42-96c10-22 32-32 54-32h108c22 0 44 10 54 32l42 96v74a20 20 0 01-20 20h-22a20 20 0 01-20-20v-20H168v20a20 20 0 01-20 20h-22a20 20 0 01-20-20v-74z" fill="#ffffff"/>
-  <circle cx="176" cy="298" r="26" fill="#2563eb"/>
-  <circle cx="336" cy="298" r="26" fill="#2563eb"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" role="img" aria-label="AutoUz 512x512">
+  <defs>
+    <linearGradient id="pwa512-bg" x1="56" y1="32" x2="456" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#202229" />
+      <stop offset="55%" stop-color="#111217" />
+      <stop offset="100%" stop-color="#07080a" />
+    </linearGradient>
+    <linearGradient id="pwa512-rim" x1="32" y1="32" x2="480" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.65" />
+      <stop offset="40%" stop-color="#d4aa52" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#71717a" stop-opacity="0.55" />
+    </linearGradient>
+    <radialGradient id="pwa512-glow" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#d4aa52" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="pwa512-plat-l" x1="144" y1="104" x2="256" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="55%" stop-color="#e4e4e7" />
+      <stop offset="100%" stop-color="#a1a1aa" />
+    </linearGradient>
+    <linearGradient id="pwa512-plat-r" x1="256" y1="104" x2="384" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e4e4e7" />
+      <stop offset="55%" stop-color="#a1a1aa" />
+      <stop offset="100%" stop-color="#52525b" />
+    </linearGradient>
+    <linearGradient id="pwa512-gold" x1="96" y1="292" x2="416" y2="292" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#b88a2e" stop-opacity="0.2" />
+      <stop offset="28%" stop-color="#d4aa52" />
+      <stop offset="50%" stop-color="#fef3c7" />
+      <stop offset="72%" stop-color="#c49438" />
+      <stop offset="100%" stop-color="#b88a2e" stop-opacity="0.2" />
+    </linearGradient>
+  </defs>
+
+  <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#pwa512-bg)" />
+  <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#pwa512-glow)" />
+  <rect x="22" y="22" width="468" height="468" rx="110" stroke="url(#pwa512-rim)" stroke-width="8" />
+
+  <circle cx="256" cy="256" r="188" stroke="#a1a1aa" stroke-opacity="0.14" stroke-width="4" />
+  <path d="M128 124A188 188 0 0 1 384 124" stroke="#d4aa52" stroke-opacity="0.65" stroke-width="8" stroke-linecap="round" />
+
+  <path d="M256 104L140 388H193.6L256 225.6V104Z" fill="url(#pwa512-plat-l)" />
+  <path d="M256 104L372 388H318.4L256 225.6V104Z" fill="url(#pwa512-plat-r)" />
+  <path d="M100 294.4L204 270.4H308L412 294.4L308 312H204L100 294.4Z" fill="url(#pwa512-gold)" />
+  <path d="M256 104L236.8 150.4H275.2L256 104Z" fill="#ffffff" fill-opacity="0.92" />
 </svg>
