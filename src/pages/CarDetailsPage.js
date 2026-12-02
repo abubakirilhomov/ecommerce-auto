@@ -128,7 +128,7 @@ function renderNotFound(carId) {
  * @param {Object} state
  * @returns {string}
  */
-function renderSimilarCars(currentCar, allCars, state) {
+function renderSimilarCars(currentCar, allCars, state, currency = 'UZS') {
   if (!currentCar || !Array.isArray(allCars) || allCars.length === 0) return '';
 
   const similar = allCars
@@ -146,15 +146,56 @@ function renderSimilarCars(currentCar, allCars, state) {
   const cards = similar
     .map((c) => {
       const favored = isFavorite(c.id, state);
-      return CarCard(c, { isFavorite: favored });
+      return CarCard(c, { currency, isFavorite: favored });
     })
     .join('');
 
   return `
-    <div class="space-y-4">
+    <div id="details-similar-cars" class="space-y-4">
       <h2 class="text-xl font-bold">Похожие автомобили</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         ${cards}
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * Рендерит блок цены с переключателем валюты UZS / USD.
+ * @param {Object} car
+ * @param {'UZS'|'USD'} currency
+ * @returns {string}
+ */
+function renderPriceBlock(car, currency) {
+  const isUzs = currency === 'UZS';
+  const primaryPrice = isUzs ? formatUzsPrice(car?.priceUZS) : formatUsdPrice(car?.priceUSD);
+  const secondaryPrice = isUzs ? formatUsdPrice(car?.priceUSD) : formatUzsPrice(car?.priceUZS);
+
+  return `
+    <div class="flex items-start justify-between gap-3 flex-wrap">
+      <div>
+        <div class="text-xl sm:text-3xl font-extrabold text-primary tabular-nums">
+          ${escapeHtml(primaryPrice)}
+        </div>
+        <div class="text-sm text-base-content/60 tabular-nums mt-0.5">
+          ${escapeHtml(secondaryPrice)}
+        </div>
+      </div>
+      <div class="join shrink-0" role="group" aria-label="Валюта">
+        <button
+          type="button"
+          class="btn btn-xs sm:btn-sm join-item ${isUzs ? 'btn-primary' : 'btn-ghost'}"
+          data-currency="UZS"
+        >
+          UZS
+        </button>
+        <button
+          type="button"
+          class="btn btn-xs sm:btn-sm join-item ${!isUzs ? 'btn-primary' : 'btn-ghost'}"
+          data-currency="USD"
+        >
+          USD
+        </button>
       </div>
     </div>
   `;
@@ -171,6 +212,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
   const carId = String(params?.id ?? '');
   let destroyGallery = () => {};
   let compareAlert = '';
+  let currency = 'UZS';
 
   renderToContainer(
     outlet,
@@ -205,8 +247,9 @@ export async function renderCarDetailsPage(outlet, params = {}) {
     const inCompare = isInCompare(car.id, state);
     const fuelBadgeClass = getFuelBadgeClass(car.fuelType);
     const safeId = escapeHtml(car.id);
+    const isNewCar = Number(car.mileage ?? 0) === 0;
 
-    const similarBlock = renderSimilarCars(car, state.cars || [], state);
+    const similarBlock = renderSimilarCars(car, state.cars || [], state, currency);
 
     renderToContainer(
       outlet,
@@ -240,6 +283,9 @@ export async function renderCarDetailsPage(outlet, params = {}) {
                   <span class="badge ${car.inStock ? 'badge-success' : 'badge-warning'} badge-sm font-semibold">
                     ${car.inStock ? 'В наличии' : 'Под заказ'}
                   </span>
+                  <span class="badge ${isNewCar ? 'badge-info' : 'badge-ghost border-base-300'} badge-sm font-semibold">
+                    ${isNewCar ? 'Новый' : 'С пробегом'}
+                  </span>
                   ${car.year ? `<span class="badge badge-neutral badge-sm">${escapeHtml(car.year)}</span>` : ''}
                   ${car.fuelType ? `<span class="badge ${fuelBadgeClass} badge-sm">${escapeHtml(car.fuelType)}</span>` : ''}
                 </div>
@@ -251,13 +297,8 @@ export async function renderCarDetailsPage(outlet, params = {}) {
                   </p>
                 </div>
 
-                <div class="bg-base-200/70 rounded-2xl p-4 autouz-price">
-                  <div class="text-xl sm:text-3xl font-extrabold text-primary tabular-nums">
-                    ${escapeHtml(formatUzsPrice(car.priceUZS))}
-                  </div>
-                  <div class="text-sm text-base-content/60 tabular-nums mt-0.5">
-                    ${escapeHtml(formatUsdPrice(car.priceUSD))}
-                  </div>
+                <div id="details-price-block" class="bg-base-200/70 rounded-2xl p-4 autouz-price">
+                  ${renderPriceBlock(car, currency)}
                 </div>
 
                 <!-- ═══ Кнопка «Оформить заявку / Тест-драйв» ═══ -->
@@ -313,6 +354,24 @@ export async function renderCarDetailsPage(outlet, params = {}) {
   }
 
   function handleOutletClick(event) {
+    const currencyBtn = event.target.closest('[data-currency]');
+    if (currencyBtn) {
+      currency = currencyBtn.dataset.currency === 'USD' ? 'USD' : 'UZS';
+      const state = store.getState();
+      const car = (state.cars || []).find((item) => String(item.id) === carId);
+      if (car) {
+        const priceBlockEl = outlet.querySelector('#details-price-block');
+        if (priceBlockEl) {
+          priceBlockEl.innerHTML = renderPriceBlock(car, currency);
+        }
+        const similarEl = outlet.querySelector('#details-similar-cars');
+        if (similarEl) {
+          similarEl.outerHTML = renderSimilarCars(car, state.cars || [], state, currency);
+        }
+      }
+      return;
+    }
+
     const actionEl = event.target.closest('[data-action]');
     if (!actionEl) return;
 

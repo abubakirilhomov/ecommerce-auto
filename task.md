@@ -57,7 +57,7 @@
   - *Ветка*: `feat/islom-catalog-sort` | *Файлы*: `src/pages/CatalogPage.js`
 - [x] **T-209**: Быстрый просмотр авто (Quick View) в `CatalogPage.js` с использованием `Modal.js` (краткие характеристики, фото и ссылки «Подробнее» / «Заявка»).
   - *Ветка*: `feat/islom-quick-view` | *Файлы*: `src/pages/CatalogPage.js`, `src/components/cars/CarCard.js`
-- [ ] **T-210**: Переключатель валюты `UZS` / `USD` и бейджи статуса («В наличии» / «Под заказ», «Новый» / «С пробегом») в `src/pages/CarDetailsPage.js`.
+- [x] **T-210**: Переключатель валюты `UZS` / `USD` и бейджи статуса («В наличии» / «Под заказ», «Новый» / «С пробегом») в `src/pages/CarDetailsPage.js`.
   - *Ветка*: `feat/islom-details-badges` | *Файлы*: `src/pages/CarDetailsPage.js`
 
 ---
