@@ -38,7 +38,7 @@
 - [x] **T-116**: Страница конкретного автосалона `renderDealerDetailsPage` и маршрут `/dealers/:id`.
 - [ ] **T-117**: Селектор `selectMarketStats(state?)` в `src/core/store.js` + фильтр автосалонов по городу в `src/pages/DealersPage.js`.
   - *Ветка*: `feat/amirkhon-market-stats` | *Файлы*: `src/core/store.js`, `src/pages/DealersPage.js`
-- [ ] **T-118**: Расширение `server/db.json` до 10–12 популярных в Узбекистане моделей (Chevrolet Onix, Monza, BYD Han, Chery Tiggo 7 Pro, Jetour X70, Li Auto L7) с валидными фото и характеристиками.
+- [x] **T-118**: Расширение `server/db.json` до 10–12 популярных в Узбекистане моделей (Chevrolet Onix, Monza, BYD Han, Chery Tiggo 7 Pro, Jetour X70, Li Auto L7) с валидными фото и характеристиками.
   - *Ветка*: `feat/amirkhon-expand-db` | *Файлы*: `server/db.json`
 - [ ] **T-119**: Финальная интеграция в `src/app.js` (убрать все оставшиеся `renderPlaceholderPage`, проверить переходы между всеми 9 маршрутами) + финальное ревью PR.
   - *Ветка*: `feat/amirkhon-final-integration` | *Файлы*: `src/app.js`
