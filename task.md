@@ -12,7 +12,7 @@
 
 | Ученик | Главная задача | Ветка (от `dev`) | Основные файлы |
 | :--- | :--- | :--- | :--- |
-| **Амирхон** | **T-116**: Страница конкретного дилера `/dealers/:id` | `feat/amirkhon-dealer-details` | `src/pages/DealersPage.js`, `src/app.js` |
+| **Амирхон** | **T-117**: Фильтр автосалонов по городу в `DealersPage` + статистика каталога в `store.js` | `feat/amirkhon-market-stats` | `src/core/store.js`, `src/pages/DealersPage.js` |
 | **Ислом** | **T-208**: Сортировка по цене и году в `CatalogPage` | `feat/islom-catalog-sort` | `src/pages/CatalogPage.js` |
 | **Руфина** | **T-107**: SVG-логотипы автосалонов (Tashkent Auto Plaza, BYD Sergeli, Samarkand Motors) | `feat/rufina-dealer-logos` | `public/images/dealers/*` |
 | **Абдуллох** | **T-306**: Аудит безопасности и автотесты `tests/security.test.js` | `feat/abdulloh-security-tests` | `tests/security.test.js`, `package.json` |
@@ -49,6 +49,8 @@
   - *Файлы*: `src/pages/DealersPage.js`, `src/app.js`
 - [x] **T-116**: Добавить страницу конкретного автосалона `renderDealerDetailsPage` (профиль дилера + сетка его автомобилей через `selectCarsByDealer` и `CarCard.js`) и подключить маршрут `/dealers/:id` в `src/app.js`.
   - *Файлы*: `src/pages/DealersPage.js`, `src/app.js`
+- [ ] **T-117**: Добавить селектор `selectMarketStats(state)` в `src/core/store.js` (кол-во авто, дилеров, брендов, городов, минимальная/средняя цена) и фильтр автосалонов по городу в `src/pages/DealersPage.js`.
+  - *Файлы*: `src/core/store.js`, `src/pages/DealersPage.js`
 
 ### 🎨 Руфина (12 лет — UI/UX и Визуал)
 *Фокус: красота, цвета, иллюстрации/иконки, гармония интерфейса.*
