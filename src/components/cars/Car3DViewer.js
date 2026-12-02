@@ -123,7 +123,7 @@ export function Car3DViewer(car, title = 'Автомобиль') {
   `;
 }
 
-function addBox(parent, geometry, material, position, castShadow = true) {
+function addBox(THREE, parent, geometry, material, position, castShadow = true) {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set(...position);
   mesh.castShadow = castShadow;
@@ -141,11 +141,11 @@ function createCarModel(THREE, scene) {
   const bodyGeometry = new THREE.BoxGeometry(2.05, 0.52, 4.15);
   const cabinGeometry = new THREE.BoxGeometry(1.62, 0.72, 1.92);
 
-  addBox(body, bodyGeometry, bodyMaterial, [0, 0.68, 0]);
-  addBox(body, new THREE.BoxGeometry(1.96, 0.25, 1.02), bodyMaterial, [0, 0.95, 1.28]);
-  addBox(body, new THREE.BoxGeometry(1.9, 0.27, 0.72), bodyMaterial, [0, 0.9, -1.55]);
-  addBox(body, cabinGeometry, glassMaterial, [0, 1.24, -0.05]);
-  addBox(body, new THREE.BoxGeometry(1.72, 0.12, 1.98), bodyMaterial, [0, 1.64, -0.05]);
+  addBox(THREE, body, bodyGeometry, bodyMaterial, [0, 0.68, 0]);
+  addBox(THREE, body, new THREE.BoxGeometry(1.96, 0.25, 1.02), bodyMaterial, [0, 0.95, 1.28]);
+  addBox(THREE, body, new THREE.BoxGeometry(1.9, 0.27, 0.72), bodyMaterial, [0, 0.9, -1.55]);
+  addBox(THREE, body, cabinGeometry, glassMaterial, [0, 1.24, -0.05]);
+  addBox(THREE, body, new THREE.BoxGeometry(1.72, 0.12, 1.98), bodyMaterial, [0, 1.64, -0.05]);
 
   for (const z of [-1.35, 1.35]) {
     for (const x of [-1.04, 1.04]) {
@@ -162,8 +162,8 @@ function createCarModel(THREE, scene) {
   }
 
   const headlightMaterial = new THREE.MeshStandardMaterial({ color: '#fff3c4', emissive: '#f5dc9b', emissiveIntensity: 0.3 });
-  addBox(body, new THREE.BoxGeometry(0.42, 0.12, 0.08), headlightMaterial, [-0.68, 0.76, 2.1], false);
-  addBox(body, new THREE.BoxGeometry(0.42, 0.12, 0.08), headlightMaterial, [0.68, 0.76, 2.1], false);
+  addBox(THREE, body, new THREE.BoxGeometry(0.42, 0.12, 0.08), headlightMaterial, [-0.68, 0.76, 2.1], false);
+  addBox(THREE, body, new THREE.BoxGeometry(0.42, 0.12, 0.08), headlightMaterial, [0.68, 0.76, 2.1], false);
   scene.add(body);
 
   const materials = new Set();
@@ -191,7 +191,7 @@ async function mountThreeScene(canvas, root) {
   } catch {
     root.querySelector('[data-car-3d-error]')?.classList.remove('hidden');
     canvas.classList.add('hidden');
-    return () => {};
+    return { setColor: () => {}, setView: () => {}, destroy: () => {} };
   }
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
