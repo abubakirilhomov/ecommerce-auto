@@ -42,6 +42,8 @@
   - *Ветка*: `feat/amirkhon-expand-db` | *Файлы*: `server/db.json`
 - [ ] **T-119**: Финальная интеграция в `src/app.js` (убрать все оставшиеся `renderPlaceholderPage`, проверить переходы между всеми 9 маршрутами) + финальное ревью PR.
   - *Ветка*: `feat/amirkhon-final-integration` | *Файлы*: `src/app.js`
+- [ ] **T-120**: 3D / 360° просмотр авто на **Three.js** (`src/components/cars/Car3DViewer.js`): 3D-подиум с вращением мышкой/пальцем (`OrbitControls`), плавным показом 4 ракурсов (`angles: { front, right, back, left }` или fallback на `images`) и 3D-превью кузова со сменой цвета + вкладка «3D / 360° обзор» на `CarDetailsPage.js`.
+  - *Ветка*: `feat/amirkhon-3d-viewer` | *Файлы*: `src/components/cars/Car3DViewer.js`, `src/pages/CarDetailsPage.js`
 
 ---
 
@@ -86,6 +88,8 @@
   - *Ветка*: `feat/abdulloh-store-tests` | *Файлы*: `tests/store.test.js`, `package.json`
 - [ ] **T-311**: Финальная проверка PWA (`manifest.webmanifest`, оффлайн-кэш `vite-plugin-pwa`, meta-теги и иконки).
   - *Ветка*: `feat/abdulloh-pwa-audit` | *Файлы*: `public/manifest.webmanifest`, `vite.config.js`, `index.html`
+- [ ] **T-312**: Безопасная загрузка фото автосалонами: создать `src/services/uploadService.js` (сжатие выбранного файла через `<canvas>` до `900px` JPEG/WebP Data URL, чтобы не перегружать `db.json`, с заделом под замену на `POST /api/upload` в Express) + добавить `sanitizeImageSrc()` в `src/utils/sanitize.js` (разрешает только `http:`, `https:`, `/...` и растровые `data:image/(jpeg|png|webp);base64,...`, блокируя `svg+xml` и `html`).
+  - *Ветка*: `feat/abdulloh-image-upload` | *Файлы*: `src/services/uploadService.js`, `src/utils/sanitize.js`
 
 ---
 
@@ -106,5 +110,5 @@
   - *Ветка*: `feat/akhmadjon-toast-favorites` | *Файлы*: `src/components/ui/Toast.js`, `src/pages/FavoritesPage.js`, `src/app.js`
 - [ ] **T-302**: Страница оформления покупки / брони / тест-драйва (`CheckoutPage.js`): форма с валидацией `+998` (`validators.js`), отправка через `createOrder()` из `ordersService.js`, маршрут `'/checkout/:id'` в `src/app.js`.
   - *Ветка*: `feat/akhmadjon-checkout` | *Файлы*: `src/pages/CheckoutPage.js`, `src/app.js`
-- [ ] **T-303**: Кабинет автосалона (`DealerPage.js` + `DealerCarForm.js`): добавление/редактирование/удаление своих авто (`carsService`) и управление статусами входящих заявок (`ordersService`), маршрут `'/dealer'` в `src/app.js`.
+- [ ] **T-303**: Кабинет автосалона (`DealerPage.js` + `DealerCarForm.js`): добавление/редактирование/удаление своих авто (`carsService`), **4 слота загрузки фото с 4-х сторон (`front`, `right`, `back`, `left`) через `uploadService.js`** и управление статусами входящих заявок (`ordersService`), маршрут `'/dealer'` в `src/app.js`.
   - *Ветка*: `feat/akhmadjon-dealer-cabinet` | *Файлы*: `src/pages/DealerPage.js`, `src/components/dealer/DealerCarForm.js`, `src/app.js`

@@ -12,7 +12,8 @@
   },
   "dependencies": {
     "gsap": "^3.12.5",
-    "swiper": "^11.1.14"
+    "swiper": "^11.1.14",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",

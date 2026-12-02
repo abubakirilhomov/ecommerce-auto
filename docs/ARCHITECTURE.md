@@ -137,6 +137,12 @@ export function CarCard({ car, isFavorite = false }) {
       "mileage": 0,
       "city": "Ташкент",
       "images": ["/images/malibu-1.jpg"],
+      "angles": {
+        "front": "/images/malibu-front.jpg",
+        "right": "/images/malibu-right.jpg",
+        "back": "/images/malibu-back.jpg",
+        "left": "/images/malibu-left.jpg"
+      },
       "specs": {
         "engine": "2.0L Turbo",
         "powerHp": 236,
