@@ -90,7 +90,7 @@
   - *Ветка*: `feat/abdulloh-security-tests` | *Файлы*: `tests/security.test.js`, `package.json`
 - [x] **T-310**: Автотесты ядра `tests/store.test.js` (проверка `selectFilteredCars`, `toggleFavorite`, `toggleCompare` с лимитом 3, `selectMarketStats`) + скрипт `npm run test`.
   - *Ветка*: `feat/abdulloh-store-tests` | *Файлы*: `tests/store.test.js`, `package.json`
-- [ ] **T-311**: Финальная проверка PWA (`manifest.webmanifest`, оффлайн-кэш `vite-plugin-pwa`, meta-теги и иконки).
+- [x] **T-311**: Финальная проверка PWA (`manifest.webmanifest`, оффлайн-кэш `vite-plugin-pwa`, meta-теги и иконки).
   - *Ветка*: `feat/abdulloh-pwa-audit` | *Файлы*: `public/manifest.webmanifest`, `vite.config.js`, `index.html`
 - [ ] **T-312**: Безопасная загрузка фото автосалонами: создать `src/services/uploadService.js` (сжатие выбранного файла через `<canvas>` до `900px` JPEG/WebP Data URL, чтобы не перегружать `db.json`, с заделом под замену на `POST /api/upload` в Express) + добавить `sanitizeImageSrc()` в `src/utils/sanitize.js` (разрешает только `http:`, `https:`, `/...` и растровые `data:image/(jpeg|png|webp);base64,...`, блокируя `svg+xml` и `html`).
   - *Ветка*: `feat/abdulloh-image-upload` | *Файлы*: `src/services/uploadService.js`, `src/utils/sanitize.js`
