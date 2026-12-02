@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="BYD Sergeli Center">
+  <defs>
+    <linearGradient id="byd-bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1b2228" />
+      <stop offset="55%" stop-color="#0f1318" />
+      <stop offset="100%" stop-color="#07080b" />
+    </linearGradient>
+    <linearGradient id="byd-rim" x1="8" y1="8" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.55" />
+      <stop offset="45%" stop-color="#d4aa52" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#52525b" stop-opacity="0.55" />
+    </linearGradient>
+    <linearGradient id="byd-gold" x1="22" y1="42" x2="106" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#b88a2e" />
+      <stop offset="50%" stop-color="#f5dc93" />
+      <stop offset="100%" stop-color="#22c55e" />
+    </linearGradient>
+    <linearGradient id="byd-platinum" x1="34" y1="36" x2="94" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="65%" stop-color="#e4e4e7" />
+      <stop offset="100%" stop-color="#9ca3af" />
+    </linearGradient>
+    <radialGradient id="byd-glow" cx="50%" cy="45%" r="52%">
+      <stop offset="0%" stop-color="#22c55e" stop-opacity="0.2" />
+      <stop offset="60%" stop-color="#d4aa52" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#byd-bg)" />
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#byd-glow)" />
+  <rect x="5.5" y="5.5" width="117" height="117" rx="26.5" stroke="url(#byd-rim)" stroke-width="2" />
+
+  <!-- Эллипс технологичной орбиты -->
+  <ellipse cx="64" cy="64" rx="44" ry="30" stroke="url(#byd-gold)" stroke-width="2.5" stroke-opacity="0.85" />
+  <ellipse cx="64" cy="64" rx="36" ry="22" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.2" />
+
+  <!-- Динамичная буква S / импульс энергии Sergeli -->
+  <path
+    d="M78 48H55C48.9 48 44 52.5 44 58C44 63.5 48.9 67 55 67H73C79.1 67 84 70.5 84 76C84 81.5 79.1 86 73 86H47"
+    stroke="url(#byd-platinum)"
+    stroke-width="6.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Энергетическая искра / молния -->
+  <path d="M67 24L59 38H67L61 50L75 34H67L67 24Z" fill="url(#byd-gold)" />
+  <text
+    x="64"
+    y="108"
+    text-anchor="middle"
+    font-family="Manrope, Inter, Arial, sans-serif"
+    font-size="11"
+    font-weight="800"
+    letter-spacing="3.2"
+    fill="#d4aa52"
+  >BYD SERGELI</text>
+</svg>

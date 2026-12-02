@@ -198,3 +198,13 @@
   - Кнопка «Оформить заявку / Тест-драйв» переработана в заметную `btn btn-primary btn-lg w-full` с иконкой буфера и SVG-тенью `shadow-primary/30`, ссылка `#/checkout/${id}` безопасная через `escapeHtml`.
 - **Как проверено**:
   - `npm run build` (`vite build`) выполнен успешно: 64 модуля, 0 ошибок.
+
+### [T-107] SVG-логотипы автосалонов и обновление PWA-иконок в едином стиле
+- **Исполнитель**: Руфина
+- **Ветка**: `feat/rufina-dealer-logos`
+- **Дата**: 2026-12-02
+- **Что сделано**:
+  - Созданы 3 SVG-логотипа автосалонов в `public/images/dealers/`: `dealer-1.svg` (Tashkent Auto Plaza), `dealer-2.svg` (BYD Sergeli Center) и `dealer-3.svg` (Samarkand Motors) в брендовой палитре obsidian + gold/platinum.
+  - Обновлены PWA-иконки `public/icons/icon-192.svg`, `public/icons/icon-512.svg` и цвета `public/manifest.webmanifest` (`#0c0d10` / `#14151a`) в едином стиле с `logo-autouz.svg` (дополняя ранее подготовленные `hero-showcase.svg` и `car-placeholder.svg`).
+- **Как проверено**:
+  - Проверены SVG-файлы и `manifest.webmanifest`; `npm run build` выполнен успешно (все новые SVG-ресурсы включены в `dist/` и кэш PWA).
