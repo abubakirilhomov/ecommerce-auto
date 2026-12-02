@@ -100,7 +100,7 @@
 
 ### ⚽ Ахмаджон (13 лет — Заказы, Избранное и Кабинет дилера)
 *Фокус: пользовательский путь покупки, уведомления и добавление авто салонами.*
-- [ ] **T-301**: Система уведомлений (`Toast.js`) и страница «Избранное» (`FavoritesPage.js`) с сохранением в `localStorage`.
+- [x] **T-301**: Система уведомлений (`Toast.js`) и страница «Избранное» (`FavoritesPage.js`) с сохранением в `localStorage`.
   - *Файлы*: `src/components/ui/Toast.js`, `src/pages/FavoritesPage.js`
 - [ ] **T-302**: Оформление заявки на покупку / бронь / тест-драйв (`CheckoutPage.js` + `ordersService.js` -> POST в `json-server`).
   - *Файлы*: `src/pages/CheckoutPage.js`, `src/services/ordersService.js`

@@ -208,3 +208,14 @@
   - В карточках списка автосалонов добавлен переход в профиль, в `src/app.js` подключён маршрут `/dealers/:id`.
 - **Как проверено**:
   - `npm run build` и `git diff --check` выполнены успешно.
+
+### [T-301] Система уведомлений (`Toast.js`) и страница «Избранное» (`FavoritesPage.js`)
+- **Исполнитель**: Ахмаджон
+- **Ветка**: `feat/akhmadjon-toast-favorites`
+- **Дата**: 2026-12-02
+- **Что сделано**:
+  - Создан `src/components/ui/Toast.js` (`initToast`, `showToast`): подписка на `'toast'` и `'toast:show'` в `eventBus`, рендер DaisyUI-уведомлений в `#toast-root`, защита текста через `escapeHtml()`, автозакрытие и кнопка закрытия.
+  - Создана страница `src/pages/FavoritesPage.js` (`renderFavoritesPage`): чтение избранного из `store` (`localStorage`), дозагрузка через `loadInitialData()`, использование `formatters.js`, `sanitizeUrl()`, `Loader()`, удаление из избранного, очистка списка и переключение сравнения.
+  - В `src/app.js` инициализирован `initToast()`, подключен маршрут `/favorites` к `renderFavoritesPage` и предотвращено двойное срабатывание `toggle-favorite` в `initFavoriteDelegation()`.
+- **Как проверено**:
+  - `npm run build` выполнен успешно после синхронизации с `origin/dev`.
