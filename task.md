@@ -15,7 +15,7 @@
 | Ученик | Следующая задача | Дальше в цепочке до финала |
 | :--- | :--- | :--- |
 | **👑 Амирхон** | **T-117** (`selectMarketStats` + фильтр городов) | → **T-118** (расширение `db.json` до 12 авто) → **T-119** (финальная интеграция всех страниц в `app.js`) |
-| **🎬 Ислом** | **T-208** (сортировка в `CatalogPage`) | → **T-209** (Quick View в `Modal.js`) → **T-210** (бейджи наличия/пробега + UZS/USD на `CarDetailsPage`) |
+| **🎬 Ислом** | **T-209** (Quick View в `Modal.js`) | → **T-210** (бейджи наличия/пробега + UZS/USD на `CarDetailsPage`) |
 | **🎨 Руфина** | **T-107** (SVG-логотипы автосалонов) | → **T-308** (SVG для пустых состояний и 404) → **T-309** (финальный UI-аудит `light`/`dark` на 375px+) |
 | **🛡 Абдуллох** | **T-306** (аудит XSS + `tests/security.test.js`) | → **T-310** (`tests/store.test.js`) → **T-311** (финальный чек PWA и оффлайна) |
 | **🥊 Миразим** | **T-204** (`HomePage.js` + GSAP) | → **T-205** (`CarFilters.js`) → **T-206** (`ComparePage.js` до 3 авто) |
@@ -51,7 +51,7 @@
 - [x] **T-202**: Страница каталога `CatalogPage.js` (`/catalog`).
 - [x] **T-203**: Детальная страница авто `CarDetailsPage.js` (`/cars/:id`) + галерея на **Swiper.js** (`CarGallery.js`).
 - [x] **T-207**: Блок «Похожие автомобили» и кнопка «Оформить заявку / Тест-драйв» в `CarDetailsPage.js`.
-- [ ] **T-208**: Сортировка в `src/pages/CatalogPage.js` по цене (`priceUZS` ↑ / ↓) и году (`year` ↓) вместе с поиском и пагинацией «Показать ещё».
+- [x] **T-208**: Сортировка в `src/pages/CatalogPage.js` по цене (`priceUZS` ↑ / ↓) и году (`year` ↓) вместе с поиском и пагинацией «Показать ещё».
   - *Ветка*: `feat/islom-catalog-sort` | *Файлы*: `src/pages/CatalogPage.js`
 - [ ] **T-209**: Быстрый просмотр авто (Quick View) в `CatalogPage.js` с использованием `Modal.js` (краткие характеристики, фото и ссылки «Подробнее» / «Заявка»).
   - *Ветка*: `feat/islom-quick-view` | *Файлы*: `src/pages/CatalogPage.js`, `src/components/cars/CarCard.js`
