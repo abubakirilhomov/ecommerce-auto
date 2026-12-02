@@ -8,9 +8,11 @@ import { renderAuthPage } from './pages/AuthPage.js';
 import { renderCatalogPage } from './pages/CatalogPage.js';
 import { renderCarDetailsPage } from './pages/CarDetailsPage.js';
 import { renderDealerDetailsPage, renderDealersPage } from './pages/DealersPage.js';
+import { renderFavoritesPage } from './pages/FavoritesPage.js';
 import { escapeHtml } from './utils/sanitize.js';
 import { initInstallPrompt } from './components/ui/InstallPrompt.js';
 import { Loader } from './components/ui/Loader.js';
+import { initToast } from './components/ui/Toast.js';
 import { mountHeader } from './components/layout/Header.js';
 import { mountMobileNav } from './components/layout/MobileNav.js';
 import { mountFooter } from './components/layout/Footer.js';
@@ -200,26 +202,38 @@ function protectDealerRoute(renderDealerRoute) {
  * оповещаем шину событий (eventBus), чтобы Header обновил счётчик ♥.
  */
 function initFavoriteDelegation() {
-  document.addEventListener('click', (event) => {
-    const btn = event.target.closest('[data-action="toggle-favorite"]');
-    if (!btn) return;
+  document.addEventListener(
+    'click',
+    (event) => {
+      const btn = event.target.closest('[data-action="toggle-favorite"]');
+      if (!btn) return;
 
-    const carId = btn.dataset.carId;
-    if (!carId) return;
+      // Предотвращаем двойное срабатывание, если на странице тоже есть обработчик toggle-favorite
+      event.stopPropagation();
 
-    const added = toggleFavorite(carId);
+      const carId = btn.dataset.carId;
+      if (!carId) return;
 
-    // Уведомляем шину событий: Header слушает 'favorite-change' для обновления счётчика
-    eventBus.emit('favorite-change', {
-      carId,
-      added,
-      favorites: store.getState().favorites,
-    });
+      const added = toggleFavorite(carId);
 
-    // Визуальная обратная связь: меняем aria-label кнопки без перерендера страницы
-    btn.setAttribute('aria-label', added ? 'Удалить из избранного' : 'Добавить в избранное');
-    btn.setAttribute('aria-pressed', String(added));
-  });
+      // Уведомляем шину событий: Header слушает 'favorite-change' для обновления счётчика
+      eventBus.emit('favorite-change', {
+        carId,
+        added,
+        favorites: store.getState().favorites,
+      });
+
+      eventBus.emit('toast', {
+        type: added ? 'success' : 'info',
+        message: added ? 'Автомобиль добавлен в избранное' : 'Автомобиль удалён из избранного',
+      });
+
+      // Визуальная обратная связь: меняем aria-label кнопки без перерендера страницы
+      btn.setAttribute('aria-label', added ? 'Удалить из избранного' : 'Добавить в избранное');
+      btn.setAttribute('aria-pressed', String(added));
+    },
+    true
+  );
 }
 
 /**
@@ -266,6 +280,7 @@ function initCompareDelegation() {
 
 function bootstrap() {
   setTheme(store.getState().theme);
+  initToast();
   mountHeader(document.getElementById('app-header'));
   mountMobileNav();
   mountFooter(document.getElementById('app-footer'));
@@ -286,7 +301,7 @@ function bootstrap() {
       { path: '/dealers/:id', render: renderDealerDetailsPage },
       { path: '/cars/:id', render: renderCarDetailsPage },
       { path: '/compare', render: renderPlaceholderPage('Сравнение авто', 'Раздел в разработке (Миразим)') },
-      { path: '/favorites', render: renderPlaceholderPage('Избранное', 'Раздел в разработке (Ахмаджон)') },
+      { path: '/favorites', render: renderFavoritesPage },
       { path: '/checkout/:id', render: renderPlaceholderPage('Оформление заявки', 'Раздел в разработке (Ахмаджон)') },
       {
         path: '/dealer',

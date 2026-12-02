@@ -239,3 +239,14 @@
   - Добавлен быстрый переход на `#/cars/${id}` при клике по карточке (`.car-card[data-car-id]`), не перехватывающий клики по ссылкам и кнопкам действий, а также очистка обработчика клика при размонтировании страницы.
 - **Как проверено**:
   - `npm run build` (`vite build`) выполнен успешно: 67 модулей, 0 ошибок.
+
+### [T-301] Система уведомлений (`Toast.js`) и страница «Избранное» (`FavoritesPage.js`)
+- **Исполнитель**: Ахмаджон
+- **Ветка**: `feat/akhmadjon-toast-favorites`
+- **Дата**: 2026-12-02
+- **Что сделано**:
+  - Создан `src/components/ui/Toast.js` (`initToast`, `showToast`): подписка на `'toast'` и `'toast:show'` в `eventBus`, рендер DaisyUI-уведомлений в `#toast-root`, защита текста через `escapeHtml()`, автозакрытие и кнопка закрытия.
+  - Создана страница `src/pages/FavoritesPage.js` (`renderFavoritesPage`): чтение избранного из `store` (`localStorage`), дозагрузка через `loadInitialData()`, использование `formatters.js`, `sanitizeUrl()`, `Loader()`, удаление из избранного, очистка списка и переключение сравнения.
+  - В `src/app.js` инициализирован `initToast()`, подключен маршрут `/favorites` к `renderFavoritesPage` и предотвращено двойное срабатывание `toggle-favorite` в `initFavoriteDelegation()`.
+- **Как проверено**:
+  - `npm run build` выполнен успешно после синхронизации с `origin/dev`.
