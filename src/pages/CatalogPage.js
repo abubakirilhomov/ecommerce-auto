@@ -14,6 +14,51 @@ import { escapeHtml } from '../utils/sanitize.js';
 
 const PAGE_SIZE = 4;
 
+const SORT_OPTIONS = [
+  { value: 'default', label: 'По умолчанию' },
+  { value: 'price-asc', label: 'Сначала дешевле' },
+  { value: 'price-desc', label: 'Сначала дороже' },
+  { value: 'year-desc', label: 'Сначала новее' },
+];
+
+/**
+ * Возвращает числовую цену автомобиля с учётом выбранной валюты.
+ * @param {Object} car
+ * @param {'UZS'|'USD'} currency
+ * @returns {number}
+ */
+function getCarPrice(car, currency) {
+  if (currency === 'USD') {
+    return Number(car?.priceUSD ?? 0);
+  }
+  return Number(car?.priceUZS ?? 0);
+}
+
+/**
+ * Сортирует массив автомобилей без мутации исходного массива.
+ * @param {Object[]} cars
+ * @param {string} sortBy
+ * @param {'UZS'|'USD'} currency
+ * @returns {Object[]}
+ */
+function sortCars(cars, sortBy, currency) {
+  if (!Array.isArray(cars) || sortBy === 'default') {
+    return cars || [];
+  }
+
+  const copy = [...cars];
+  if (sortBy === 'price-asc') {
+    return copy.sort((a, b) => getCarPrice(a, currency) - getCarPrice(b, currency));
+  }
+  if (sortBy === 'price-desc') {
+    return copy.sort((a, b) => getCarPrice(b, currency) - getCarPrice(a, currency));
+  }
+  if (sortBy === 'year-desc') {
+    return copy.sort((a, b) => Number(b?.year ?? 0) - Number(a?.year ?? 0));
+  }
+  return copy;
+}
+
 /**
  * Рендерит состояние «Ничего не найдено» со сбросом фильтров.
  * @returns {string}
@@ -68,26 +113,37 @@ export async function renderCatalogPage(outlet) {
   if (!outlet) return null;
 
   let currency = 'UZS';
+  let sortBy = 'default';
   let visibleCount = PAGE_SIZE;
 
   renderToContainer(
     outlet,
     `
       <section class="space-y-5 sm:space-y-6" data-page="catalog">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-base-100 border border-base-300 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-base-100 border border-base-300 rounded-2xl p-4 sm:p-5 shadow-sm">
           <div>
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Каталог автомобилей</h1>
             <p class="text-sm text-base-content/70 mt-1" id="catalog-count">Загрузка каталога...</p>
           </div>
 
-          <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full md:w-auto">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:w-auto">
             <input
               id="catalog-search"
               type="search"
               value="${escapeHtml(store.getState().filters?.search || '')}"
               placeholder="Поиск по марке, модели, городу..."
-              class="input input-bordered input-sm w-full sm:w-64"
+              class="input input-bordered input-sm w-full sm:w-56"
             />
+            <select
+              id="catalog-sort"
+              class="select select-bordered select-sm w-full sm:w-48"
+              aria-label="Сортировка автомобилей"
+            >
+              ${SORT_OPTIONS.map(
+                (opt) =>
+                  `<option value="${escapeHtml(opt.value)}">${escapeHtml(opt.label)}</option>`
+              ).join('')}
+            </select>
             <div class="join self-start sm:self-auto" role="group" aria-label="Валюта">
               <button type="button" class="btn btn-sm join-item btn-primary" data-currency="UZS">UZS</button>
               <button type="button" class="btn btn-sm join-item btn-ghost" data-currency="USD">USD</button>
@@ -107,6 +163,7 @@ export async function renderCatalogPage(outlet) {
   const contentEl = outlet.querySelector('#catalog-content');
   const paginationEl = outlet.querySelector('#catalog-pagination');
   const searchEl = outlet.querySelector('#catalog-search');
+  const sortEl = outlet.querySelector('#catalog-sort');
   const currencyButtons = outlet.querySelectorAll('[data-currency]');
 
   function syncCurrencyButtons() {
@@ -139,8 +196,9 @@ export async function renderCatalogPage(outlet) {
     }
 
     const filtered = selectFilteredCars(state);
-    const total = filtered.length;
-    const visibleCars = filtered.slice(0, visibleCount);
+    const sorted = sortCars(filtered, sortBy, currency);
+    const total = sorted.length;
+    const visibleCars = sorted.slice(0, visibleCount);
 
     if (countEl) {
       countEl.textContent = total
@@ -156,7 +214,7 @@ export async function renderCatalogPage(outlet) {
 
     if (contentEl) {
       contentEl.innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 [&_.car-card]:cursor-pointer">
           ${visibleCars
             .map((car) =>
               CarCard(car, {
@@ -202,33 +260,54 @@ export async function renderCatalogPage(outlet) {
     setFilters({ search: event.target.value });
   });
 
-  outlet.addEventListener('click', (event) => {
-    const actionEl = event.target.closest('[data-action]');
-    if (!actionEl) return;
-
-    const action = actionEl.dataset.action;
-    if (action === 'toggle-favorite') {
-      toggleFavorite(actionEl.dataset.carId);
-    } else if (action === 'compare') {
-      const res = toggleCompare(actionEl.dataset.carId);
-      if (res.limitReached && alertEl) {
-        alertEl.innerHTML = `
-          <div role="alert" class="alert alert-warning shadow-sm">
-            <span>Можно сравнить не более 3 автомобилей одновременно.</span>
-          </div>
-        `;
-      }
-    } else if (action === 'load-more') {
-      visibleCount += PAGE_SIZE;
-      renderList();
-    } else if (action === 'reset-filters') {
-      visibleCount = PAGE_SIZE;
-      if (searchEl) searchEl.value = '';
-      resetFilters();
-    } else if (action === 'retry-load') {
-      loadInitialData({ force: true });
-    }
+  sortEl?.addEventListener('change', (event) => {
+    sortBy = event.target.value || 'default';
+    visibleCount = PAGE_SIZE;
+    renderList();
   });
+
+  function handleOutletClick(event) {
+    const actionEl = event.target.closest('[data-action]');
+    if (actionEl) {
+      const action = actionEl.dataset.action;
+      if (action === 'toggle-favorite') {
+        toggleFavorite(actionEl.dataset.carId);
+      } else if (action === 'compare') {
+        const res = toggleCompare(actionEl.dataset.carId);
+        if (res.limitReached && alertEl) {
+          alertEl.innerHTML = `
+            <div role="alert" class="alert alert-warning shadow-sm">
+              <span>Можно сравнить не более 3 автомобилей одновременно.</span>
+            </div>
+          `;
+        }
+      } else if (action === 'load-more') {
+        visibleCount += PAGE_SIZE;
+        renderList();
+      } else if (action === 'reset-filters') {
+        visibleCount = PAGE_SIZE;
+        sortBy = 'default';
+        if (searchEl) searchEl.value = '';
+        if (sortEl) sortEl.value = 'default';
+        resetFilters();
+      } else if (action === 'retry-load') {
+        loadInitialData({ force: true });
+      }
+      return;
+    }
+
+    if (event.target.closest('a, button, input, select, textarea, label')) {
+      return;
+    }
+
+    const cardEl = event.target.closest('.car-card[data-car-id]');
+    const carId = cardEl?.dataset?.carId;
+    if (carId) {
+      window.location.hash = `#/cars/${encodeURIComponent(carId)}`;
+    }
+  }
+
+  outlet.addEventListener('click', handleOutletClick);
 
   const unsubscribe = store.subscribe(() => {
     if (!document.body.contains(outlet)) {
@@ -242,7 +321,10 @@ export async function renderCatalogPage(outlet) {
   await loadInitialData();
   renderList();
 
-  return unsubscribe;
+  return () => {
+    outlet.removeEventListener('click', handleOutletClick);
+    unsubscribe();
+  };
 }
 
 export default renderCatalogPage;
