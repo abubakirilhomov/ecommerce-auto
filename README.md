@@ -47,8 +47,56 @@
 
 ---
 
+## 🚀 Как запустить проект и сервер локально (Инструкция для всех)
+
+> **Требования**: Node.js v18+ (рекомендуется v20/v22) и Git.
+
+### Шаг 1. Клонирование и установка (один раз)
+```bash
+git clone https://github.com/abubakirilhomov/ecommerce-auto.git
+cd ecommerce-auto
+git checkout dev
+npm install
+```
+
+### Шаг 2. Запуск в ДВУХ терминалах (каждый раз при работе)
+Для работы сайта нужен и **сервер базы данных (`json-server`)**, и **фронтенд (`Vite`)**. Откройте два терминала в папке проекта:
+
+- **Терминал 1 (Backend / база данных `server/db.json`)**:
+  ```bash
+  npm run server
+  ```
+  Сервер запустится на `http://localhost:3001` (например, `http://localhost:3001/cars`).
+
+- **Терминал 2 (Frontend / сайт на Vite)**:
+  ```bash
+  npm run dev
+  ```
+  Откройте в браузере адрес **`http://localhost:5173`**.
+
+> Если на главной странице написано `json-server не запущен`, значит не запущен **Терминал 1** (`npm run server`).
+
+### Шаг 3. Проверка перед отправкой кода (PR)
+Перед коммитом обязательно проверьте, что продакшен-сборка проходит без ошибок:
+```bash
+npm run build
+```
+*(Для проверки PWA в собранном виде можно запустить `npm run preview`.)*
+
+### Важно по Git (не загружайте `.zip` через сайт!)
+1. Всегда начинайте новую задачу с ветки `dev`:
+   ```bash
+   git checkout dev
+   git pull origin dev
+   git checkout -b feat/ваше-имя-задача
+   ```
+2. Отправляйте изменения только через терминал (`git add .`, `git commit -m "..."`, `git push -u origin feat/...`) и открывайте Pull Request в **`dev`**, а не в `main`.
+
+---
+
 ## 📚 Документация проекта
 
+- [LEADERBOARD.md](./LEADERBOARD.md) — **рейтинг коллабораторов** и баллы за задачи.
 - [ARCHITECTURE.md](./docs/ARCHITECTURE.md) — подробная архитектура, структура папок и правила «React-ready» кода.
 - [AGENT_WORKFLOW.md](./docs/AGENT_WORKFLOW.md) — как ученики работают через AI-агентов (Antigravity / Codex).
 - [GIT_RULES.md](./docs/GIT_RULES.md) — правила работы с Git, ветками и коммитами.
