@@ -36,7 +36,7 @@
 - [x] **T-114**: `selectCarsByDealer(dealerId)` и делегирование `[data-action="toggle-compare"]`.
 - [x] **T-115**: Страница автосалонов `src/pages/DealersPage.js` и маршрут `/dealers`.
 - [x] **T-116**: Страница конкретного автосалона `renderDealerDetailsPage` и маршрут `/dealers/:id`.
-- [ ] **T-117**: Селектор `selectMarketStats(state?)` в `src/core/store.js` + фильтр автосалонов по городу в `src/pages/DealersPage.js`.
+- [x] **T-117**: Селектор `selectMarketStats(state?)` в `src/core/store.js` + фильтр автосалонов по городу в `src/pages/DealersPage.js`.
   - *Ветка*: `feat/amirkhon-market-stats` | *Файлы*: `src/core/store.js`, `src/pages/DealersPage.js`
 - [ ] **T-118**: Расширение `server/db.json` до 10–12 популярных в Узбекистане моделей (Chevrolet Onix, Monza, BYD Han, Chery Tiggo 7 Pro, Jetour X70, Li Auto L7) с валидными фото и характеристиками.
   - *Ветка*: `feat/amirkhon-expand-db` | *Файлы*: `server/db.json`

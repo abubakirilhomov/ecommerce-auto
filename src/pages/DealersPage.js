@@ -1,5 +1,5 @@
 import { renderToContainer } from '../core/component.js';
-import { loadInitialData, selectCarsByDealer, selectDealerById, store } from '../core/store.js';
+import { loadInitialData, selectCarsByDealer, selectDealerById, selectMarketStats, store } from '../core/store.js';
 import { CarCard } from '../components/cars/CarCard.js';
 import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
 
@@ -47,7 +47,7 @@ function DealerCard(dealer, carCount) {
     : `<span class="badge badge-ghost badge-sm">Не верифицирован</span>`;
 
   return `
-    <article class="card bg-base-100 shadow-md hover:shadow-xl transition-shadow duration-200 border border-base-200">
+    <article data-dealer-card data-dealer-city="${escapeHtml(dealer.city || '')}" class="card bg-base-100 shadow-md hover:shadow-xl transition-shadow duration-200 border border-base-200">
       <div class="card-body p-5 gap-3">
 
         <!-- Шапка: название + значок верификации -->
@@ -188,6 +188,13 @@ export async function renderDealersPage(outlet) {
     })
     .join('');
 
+  const cities = [...new Set(dealers.map((dealer) => dealer.city).filter(Boolean))]
+    .sort((a, b) => String(a).localeCompare(String(b), 'ru'));
+  const stats = selectMarketStats(state);
+  const cityOptions = cities
+    .map((city) => `<option value="${escapeHtml(city)}">${escapeHtml(city)}</option>`)
+    .join('');
+
   const totalText = `${escapeHtml(String(dealers.length))} ${dealers.length === 1 ? 'автосалон' : dealers.length < 5 ? 'автосалона' : 'автосалонов'}`;
   const errorBanner = !result.ok
     ? `<div class="alert alert-warning mb-6 text-sm">
@@ -203,7 +210,19 @@ export async function renderDealersPage(outlet) {
         ${errorBanner}
         <div class="mb-8">
           <h1 class="text-3xl font-bold mb-1">Автосалоны</h1>
-          <p class="opacity-60 text-sm">Найдено: ${totalText}</p>
+          <p id="dealer-results-count" class="opacity-60 text-sm">Найдено: ${totalText}</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+          <div class="stat bg-base-100 border border-base-200 rounded-box p-4"><div class="stat-title">Автомобилей</div><div class="stat-value text-primary text-2xl">${escapeHtml(String(stats.totalCars))}</div></div>
+          <div class="stat bg-base-100 border border-base-200 rounded-box p-4"><div class="stat-title">Автосалонов</div><div class="stat-value text-primary text-2xl">${escapeHtml(String(stats.totalDealers))}</div></div>
+          <div class="stat bg-base-100 border border-base-200 rounded-box p-4"><div class="stat-title">Городов</div><div class="stat-value text-primary text-2xl">${escapeHtml(String(stats.totalCities))}</div></div>
+        </div>
+        <div class="mb-5 max-w-sm">
+          <label for="dealer-city-filter" class="label"><span class="label-text font-medium">Фильтр по городу</span></label>
+          <select id="dealer-city-filter" class="select select-bordered w-full">
+            <option value="">Все города</option>
+            ${cityOptions}
+          </select>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           ${dealerCards}
@@ -211,6 +230,25 @@ export async function renderDealersPage(outlet) {
       </section>
     `
   );
+
+  const cityFilter = outlet.querySelector('#dealer-city-filter');
+  cityFilter?.addEventListener('change', () => {
+    const selectedCity = cityFilter.value;
+    let visibleCount = 0;
+
+    outlet.querySelectorAll('[data-dealer-card]').forEach((card) => {
+      const isVisible = !selectedCity || card.dataset.dealerCity === selectedCity;
+      card.classList.toggle('hidden', !isVisible);
+      if (isVisible) visibleCount += 1;
+    });
+
+    const resultsCount = outlet.querySelector('#dealer-results-count');
+    if (resultsCount) {
+      resultsCount.textContent = selectedCity
+        ? `Найдено: ${visibleCount} автосалонов в городе ${selectedCity}`
+        : `Найдено: ${dealers.length} ${dealers.length === 1 ? 'автосалон' : dealers.length < 5 ? 'автосалона' : 'автосалонов'}`;
+    }
+  });
 }
 
 /**
