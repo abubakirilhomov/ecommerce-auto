@@ -102,9 +102,9 @@
 *Фокус: пользовательский путь покупки, уведомления и добавление авто салонами.*
 - [x] **T-301**: Система уведомлений (`Toast.js`) и страница «Избранное» (`FavoritesPage.js`) с сохранением в `localStorage`.
   - *Файлы*: `src/components/ui/Toast.js`, `src/pages/FavoritesPage.js`
-- [ ] **T-302**: Оформление заявки на покупку / бронь / тест-драйв (`CheckoutPage.js` + `ordersService.js` -> POST в `json-server`).
+- [x] **T-302**: Оформление заявки на покупку / бронь / тест-драйв (`CheckoutPage.js` + `ordersService.js` -> POST в `json-server`).
   - *Файлы*: `src/pages/CheckoutPage.js`, `src/services/ordersService.js`
-- [ ] **T-303**: Кабинет автосалона (`DealerPage.js` + `DealerCarForm.js`): добавление новой модели авто в каталог, редактирование и удаление своих авто.
+- [x] **T-303**: Кабинет автосалона (`DealerPage.js` + `DealerCarForm.js`): добавление новой модели авто в каталог, редактирование и удаление своих авто.
   - *Файлы*: `src/pages/DealerPage.js`, `src/components/dealer/DealerCarForm.js`
 
 ### 🛡 Абдуллох (12 лет — Роли и Защита кабинета)

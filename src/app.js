@@ -9,6 +9,8 @@ import { renderCatalogPage } from './pages/CatalogPage.js';
 import { renderCarDetailsPage } from './pages/CarDetailsPage.js';
 import { renderDealerDetailsPage, renderDealersPage } from './pages/DealersPage.js';
 import { renderFavoritesPage } from './pages/FavoritesPage.js';
+import { renderCheckoutPage } from './pages/CheckoutPage.js';
+import { renderDealerPage } from './pages/DealerPage.js';
 import { escapeHtml } from './utils/sanitize.js';
 import { initInstallPrompt } from './components/ui/InstallPrompt.js';
 import { Loader } from './components/ui/Loader.js';
@@ -302,11 +304,11 @@ function bootstrap() {
       { path: '/cars/:id', render: renderCarDetailsPage },
       { path: '/compare', render: renderPlaceholderPage('Сравнение авто', 'Раздел в разработке (Миразим)') },
       { path: '/favorites', render: renderFavoritesPage },
-      { path: '/checkout/:id', render: renderPlaceholderPage('Оформление заявки', 'Раздел в разработке (Ахмаджон)') },
+      { path: '/checkout/:id', render: renderCheckoutPage },
       {
         path: '/dealer',
         render: protectDealerRoute(
-          renderPlaceholderPage('Кабинет автосалона', 'Раздел в разработке (Ахмаджон + Абдуллох)')
+          renderDealerPage
         ),
       },
       { path: '/auth', render: renderAuthPage },
