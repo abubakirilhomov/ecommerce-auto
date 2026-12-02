@@ -31,6 +31,17 @@
 - **Как проверено**:
   - `npm run build` и `git diff --check` выполнены успешно.
 
+### [T-118] Расширение каталога автомобилей до 12 моделей
+- **Исполнитель**: Амирхон
+- **Ветка**: `feat/amirkhon-expand-db`
+- **Дата**: 2026-12-02
+- **Что сделано**:
+  - В `server/db.json` добавлены Chevrolet Onix, Chevrolet Monza, BYD Han EV, Chery Tiggo 7 Pro, Jetour X70 Plus и Li Auto L7; каждой записи назначен существующий дилер, добавлены фото, цены и характеристики.
+  - Характеристики сверены с официальными страницами [Chevrolet Uzbekistan](https://chevrolet.uz/ru/onix), [BYD Uzbekistan](https://www.byd.com/uz/car/han), [Chery Uzbekistan](https://www.cheryauto.uz/ru/models/tiggo-7-pro/), [Jetour X70 Plus](https://www.jetouriraq.com/x70Plus/specification) и [Li Auto L7](https://www.liauto.com/L7).
+- **Как проверено**:
+  - JSON успешно разобран; проверены 12 автомобилей, уникальность ID и наличие у новых записей дилера, фото и характеристик.
+  - `npm run build` выполнен успешно.
+
 ### [T-101 .. T-104] Фундамент проекта AutoUz (Vite + Core SPA + API + DB)
 - **Исполнитель**: Абубакир (Тимлид / Ментор)
 - **Дата**: 2026-11-25
