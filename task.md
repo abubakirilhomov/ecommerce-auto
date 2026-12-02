@@ -15,7 +15,7 @@
 | Ученик | Следующая задача | Дальше в цепочке до финала |
 | :--- | :--- | :--- |
 | **👑 Амирхон** | **T-120** (3D / 360° просмотр на **Three.js**) | → **T-119** (финальная интеграция всех страниц в `app.js`) |
-| **🎬 Ислом** | ✅ Все задачи (`T-201`–`T-210`) выполнены! | Помощь команде с полировкой медиа/каталога |
+| **🎬 Ислом** | **T-211** (`LoanCalculator.js` автокредит) | → **T-212** (`CarVideoSection.js` видео-обзоры авто) |
 | **🎨 Руфина** | **T-308** (SVG для пустых состояний и 404) | → **T-309** (финальный UI-аудит `light`/`dark` на 375px+) |
 | **🛡 Абдуллох** | **T-312** (`uploadService.js` + `sanitizeImageSrc`) | → **T-310** (`tests/store.test.js`) → **T-311** (чек PWA) |
 | **🥊 Миразим** | **T-204** (`HomePage.js` + GSAP) | → **T-205** (`CarFilters.js`) → **T-206** (`ComparePage.js` до 3 авто) |
@@ -59,6 +59,10 @@
   - *Ветка*: `feat/islom-quick-view` | *Файлы*: `src/pages/CatalogPage.js`, `src/components/cars/CarCard.js`
 - [x] **T-210**: Переключатель валюты `UZS` / `USD` и бейджи статуса («В наличии» / «Под заказ», «Новый» / «С пробегом») в `src/pages/CarDetailsPage.js`.
   - *Ветка*: `feat/islom-details-badges` | *Файлы*: `src/pages/CarDetailsPage.js`
+- [ ] **T-211**: Калькулятор автокредита / рассрочки (`src/components/cars/LoanCalculator.js`): ползунки первоначального взноса (`10%–70%`), срока (`12–60 мес.`), ставки и расчёт ежемесячного платежа в `UZS` и `USD` + подключение в `src/pages/CarDetailsPage.js`.
+  - *Ветка*: `feat/islom-loan-calculator` | *Файлы*: `src/components/cars/LoanCalculator.js`, `src/pages/CarDetailsPage.js`
+- [ ] **T-212**: Блок видео-обзоров авто (`src/components/cars/CarVideoSection.js`): карточки коротких видео-обзоров и тест-драйвов моделей (безопасный `sanitizeUrl`, модальный плеер через `Modal.js`) + подключение в `src/pages/CarDetailsPage.js`.
+  - *Ветка*: `feat/islom-video-reviews` | *Файлы*: `src/components/cars/CarVideoSection.js`, `src/pages/CarDetailsPage.js`
 
 ---
 
