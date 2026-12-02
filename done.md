@@ -312,3 +312,13 @@
   - В [tests/security.test.js](tests/security.test.js) добавлены автотесты для `sanitizeImageSrc`, `validateImageFile` и `calculateResizedDimensions`.
 - **Как проверено**:
   - Ожидает локального запуска `npm.cmd run test:security` и `npm.cmd run build`.
+
+### [T-212] Гибридный блок видео-обзоров авто (`CarVideoSection.js`)
+- **Исполнитель**: Ислом
+- **Ветка**: `feat/islom-video-reviews`
+- **Дата**: 2026-12-02
+- **Что сделано**:
+  - Создан компонент `src/components/cars/CarVideoSection.js` (`CarVideoSection`, `initCarVideoSection`): при наличии `videoReviews` рендерит карточки с безопасной проверкой ссылок через `sanitizeUrl` и модальным плеером на базе `Modal.js` (`embed` для YouTube/Instagram/TikTok или безопасная ссылка), а при отсутствии `videoReviews` — кнопки мгновенного поиска обзоров модели (`brand + model + year`) в YouTube Shorts, Instagram Reels и TikTok. Весь текстовый вывод экранирован через `escapeHtml`.
+  - Компонент подключён в `src/pages/CarDetailsPage.js` с очисткой обработчика при размонтировании.
+- **Как проверено**:
+  - `npm run build` (`vite build`) выполнен успешно.

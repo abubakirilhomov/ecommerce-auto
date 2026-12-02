@@ -9,6 +9,7 @@ import {
 } from '../core/store.js';
 import { Car3DViewer, initCar3DViewer } from '../components/cars/Car3DViewer.js';
 import { CarCard, getFuelBadgeClass } from '../components/cars/CarCard.js';
+import { CarVideoSection, initCarVideoSection } from '../components/cars/CarVideoSection.js';
 import { formatMileage, formatUsdPrice, formatUzsPrice } from '../utils/formatters.js';
 import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
 
@@ -211,6 +212,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
 
   const carId = String(params?.id ?? '');
   let destroyMediaViewer = () => {};
+  let destroyVideoSection = () => {};
   let compareAlert = '';
   let currency = 'UZS';
 
@@ -232,6 +234,8 @@ export async function renderCarDetailsPage(outlet, params = {}) {
   function renderDetails() {
     destroyMediaViewer();
     destroyMediaViewer = () => {};
+    destroyVideoSection();
+    destroyVideoSection = () => {};
 
     const state = store.getState();
     const car = (state.cars || []).find((item) => String(item.id) === carId);
@@ -344,6 +348,8 @@ export async function renderCarDetailsPage(outlet, params = {}) {
 
           ${renderSpecsTable(car)}
 
+          ${CarVideoSection(car)}
+
           <!-- ═══ Блок «Похожие автомобили» ═══ -->
           ${similarBlock}
         </section>
@@ -351,6 +357,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
     );
 
     destroyMediaViewer = initCar3DViewer(outlet, car);
+    destroyVideoSection = initCarVideoSection(outlet, car);
   }
 
   function handleOutletClick(event) {
@@ -395,6 +402,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
     if (!document.body.contains(outlet)) {
       unsubscribe();
       destroyMediaViewer();
+      destroyVideoSection();
       return;
     }
     renderDetails();
@@ -406,6 +414,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
     outlet.removeEventListener('click', handleOutletClick);
     unsubscribe();
     destroyMediaViewer();
+    destroyVideoSection();
   };
 }
 
