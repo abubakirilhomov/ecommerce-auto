@@ -8,7 +8,7 @@ import {
   toggleFavorite,
 } from '../core/store.js';
 import { CarGallery, initCarGallery } from '../components/cars/CarGallery.js';
-import { getFuelBadgeClass } from '../components/cars/CarCard.js';
+import { CarCard, getFuelBadgeClass } from '../components/cars/CarCard.js';
 import { formatMileage, formatUsdPrice, formatUzsPrice } from '../utils/formatters.js';
 import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
 
@@ -121,6 +121,46 @@ function renderNotFound(carId) {
 }
 
 /**
+ * Рендерит блок «Похожие автомобили» (до 3 карточек).
+ * Похожие = тот же bodyType ИЛИ та же марка brand, исключая текущее авто.
+ * @param {Object} currentCar
+ * @param {Object[]} allCars
+ * @param {Object} state
+ * @returns {string}
+ */
+function renderSimilarCars(currentCar, allCars, state) {
+  if (!currentCar || !Array.isArray(allCars) || allCars.length === 0) return '';
+
+  const similar = allCars
+    .filter((c) => {
+      if (String(c.id) === String(currentCar.id)) return false;
+      return (
+        (currentCar.bodyType && c.bodyType === currentCar.bodyType) ||
+        (currentCar.brand && c.brand === currentCar.brand)
+      );
+    })
+    .slice(0, 3);
+
+  if (similar.length === 0) return '';
+
+  const cards = similar
+    .map((c) => {
+      const favored = isFavorite(c.id, state);
+      return CarCard(c, { isFavorite: favored });
+    })
+    .join('');
+
+  return `
+    <div class="space-y-4">
+      <h2 class="text-xl font-bold">Похожие автомобили</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        ${cards}
+      </div>
+    </div>
+  `;
+}
+
+/**
  * Детальная страница автомобиля (/cars/:id).
  * @param {HTMLElement} outlet
  * @param {{ id?: string }} [params]
@@ -165,6 +205,8 @@ export async function renderCarDetailsPage(outlet, params = {}) {
     const inCompare = isInCompare(car.id, state);
     const fuelBadgeClass = getFuelBadgeClass(car.fuelType);
     const safeId = escapeHtml(car.id);
+
+    const similarBlock = renderSimilarCars(car, state.cars || [], state);
 
     renderToContainer(
       outlet,
@@ -218,10 +260,22 @@ export async function renderCarDetailsPage(outlet, params = {}) {
                   </div>
                 </div>
 
+                <!-- ═══ Кнопка «Оформить заявку / Тест-драйв» ═══ -->
+                <a
+                  href="#/checkout/${safeId}"
+                  class="btn btn-primary btn-lg w-full gap-2 shadow-lg shadow-primary/30 hover:shadow-primary/50 transition-shadow"
+                  aria-label="Оформить заявку или записаться на тест-драйв"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                  </svg>
+                  Оформить заявку / Тест-драйв
+                </a>
+
+                <!-- Вторичные действия: Избранное + Сравнение -->
                 <div class="flex flex-wrap gap-2">
-                  <a href="#/checkout/${safeId}" class="btn btn-primary w-full sm:w-auto sm:flex-1">
-                    Заявка / Тест-драйв
-                  </a>
                   <button
                     type="button"
                     class="btn flex-1 sm:flex-none ${favorite ? 'btn-error' : 'btn-outline'}"
@@ -248,6 +302,9 @@ export async function renderCarDetailsPage(outlet, params = {}) {
           </div>
 
           ${renderSpecsTable(car)}
+
+          <!-- ═══ Блок «Похожие автомобили» ═══ -->
+          ${similarBlock}
         </section>
       `
     );
