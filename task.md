@@ -14,10 +14,10 @@
 
 | Ученик | Следующая задача | Дальше в цепочке до финала |
 | :--- | :--- | :--- |
-| **👑 Амирхон** | **T-120** (3D / 360° просмотр на **Three.js**) | → **T-119** (финальная интеграция всех страниц в `app.js`) |
-| **🎬 Ислом** | **T-211** (`LoanCalculator.js` автокредит) | → **T-212** (`CarVideoSection.js` видео-обзоры авто) |
+| **👑 Амирхон** | **T-119** (финальная интеграция всех страниц в `app.js`) | Финальное ревью и подготовка к Node.js/Express |
+| **🎬 Ислом** | **T-211** (`LoanCalculator.js` автокредит) | → **T-212** (`CarVideoSection.js` гибрид Instagram/TikTok/YouTube) |
 | **🎨 Руфина** | **T-308** (SVG для пустых состояний и 404) | → **T-309** (финальный UI-аудит `light`/`dark` на 375px+) |
-| **🛡 Абдуллох** | **T-312** (`uploadService.js` + `sanitizeImageSrc`) | → **T-310** (`tests/store.test.js`) → **T-311** (чек PWA) |
+| **🛡 Абдуллох** | **T-310** (`tests/store.test.js`) | → **T-311** (финальный чек PWA и оффлайна) |
 | **🥊 Миразим** | **T-204** (`HomePage.js` + GSAP) | → **T-205** (`CarFilters.js`) → **T-206** (`ComparePage.js` до 3 авто) |
 | **⚽ Ахмаджон** | **T-302** (`CheckoutPage.js`) | → **T-303** (`DealerPage.js` + `DealerCarForm.js` с 4 фото) |
 
@@ -61,7 +61,7 @@
   - *Ветка*: `feat/islom-details-badges` | *Файлы*: `src/pages/CarDetailsPage.js`
 - [ ] **T-211**: Калькулятор автокредита / рассрочки (`src/components/cars/LoanCalculator.js`): ползунки первоначального взноса (`10%–70%`), срока (`12–60 мес.`), ставки и расчёт ежемесячного платежа в `UZS` и `USD` + подключение в `src/pages/CarDetailsPage.js`.
   - *Ветка*: `feat/islom-loan-calculator` | *Файлы*: `src/components/cars/LoanCalculator.js`, `src/pages/CarDetailsPage.js`
-- [ ] **T-212**: Блок видео-обзоров авто (`src/components/cars/CarVideoSection.js`): карточки коротких видео-обзоров и тест-драйвов моделей (безопасный `sanitizeUrl`, модальный плеер через `Modal.js`) + подключение в `src/pages/CarDetailsPage.js`.
+- [ ] **T-212**: Гибридный блок видео-обзоров (`src/components/cars/CarVideoSection.js`): если у авто в `db.json` есть `videoReviews` (ссылки от автосалона на Instagram Reels / YouTube Shorts / TikTok) — рендерить embed/карточку с модальным плеером (`Modal.js`, `sanitizeUrl`), а если ссылок нет — показывать кнопки мгновенного поиска по модели (`brand + model`) в Instagram, TikTok и YouTube Shorts + подключение в `CarDetailsPage.js`.
   - *Ветка*: `feat/islom-video-reviews` | *Файлы*: `src/components/cars/CarVideoSection.js`, `src/pages/CarDetailsPage.js`
 
 ---
@@ -114,5 +114,5 @@
   - *Ветка*: `feat/akhmadjon-toast-favorites` | *Файлы*: `src/components/ui/Toast.js`, `src/pages/FavoritesPage.js`, `src/app.js`
 - [ ] **T-302**: Страница оформления покупки / брони / тест-драйва (`CheckoutPage.js`): форма с валидацией `+998` (`validators.js`), отправка через `createOrder()` из `ordersService.js`, маршрут `'/checkout/:id'` в `src/app.js`.
   - *Ветка*: `feat/akhmadjon-checkout` | *Файлы*: `src/pages/CheckoutPage.js`, `src/app.js`
-- [ ] **T-303**: Кабинет автосалона (`DealerPage.js` + `DealerCarForm.js`): добавление/редактирование/удаление своих авто (`carsService`), **4 слота загрузки фото с 4-х сторон (`front`, `right`, `back`, `left`) через `uploadService.js`** и управление статусами входящих заявок (`ordersService`), маршрут `'/dealer'` в `src/app.js`.
+- [ ] **T-303**: Кабинет автосалона (`DealerPage.js` + `DealerCarForm.js`): добавление/редактирование/удаление своих авто (`carsService`), **4 слота загрузки фото с 4-х сторон (`front`, `right`, `back`, `left`) через `uploadService.js`**, **поле для ссылок на видеообзоры (`videoReviews`: Instagram Reels / YouTube / TikTok)** и управление статусами входящих заявок (`ordersService`), маршрут `'/dealer'` в `src/app.js`.
   - *Ветка*: `feat/akhmadjon-dealer-cabinet` | *Файлы*: `src/pages/DealerPage.js`, `src/components/dealer/DealerCarForm.js`, `src/app.js`
