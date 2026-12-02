@@ -14,12 +14,12 @@
 
 | Ученик | Следующая задача | Дальше в цепочке до финала |
 | :--- | :--- | :--- |
-| **👑 Амирхон** | **T-117** (`selectMarketStats` + фильтр городов) | → **T-118** (расширение `db.json` до 12 авто) → **T-119** (финальная интеграция всех страниц в `app.js`) |
-| **🎬 Ислом** | **T-209** (Quick View в `Modal.js`) | → **T-210** (бейджи наличия/пробега + UZS/USD на `CarDetailsPage`) |
-| **🎨 Руфина** | **T-107** (SVG-логотипы автосалонов) | → **T-308** (SVG для пустых состояний и 404) → **T-309** (финальный UI-аудит `light`/`dark` на 375px+) |
-| **🛡 Абдуллох** | **T-306** (аудит XSS + `tests/security.test.js`) | → **T-310** (`tests/store.test.js`) → **T-311** (финальный чек PWA и оффлайна) |
+| **👑 Амирхон** | **T-120** (3D / 360° просмотр на **Three.js**) | → **T-119** (финальная интеграция всех страниц в `app.js`) |
+| **🎬 Ислом** | ✅ Все задачи (`T-201`–`T-210`) выполнены! | Помощь команде с полировкой медиа/каталога |
+| **🎨 Руфина** | **T-308** (SVG для пустых состояний и 404) | → **T-309** (финальный UI-аудит `light`/`dark` на 375px+) |
+| **🛡 Абдуллох** | **T-312** (`uploadService.js` + `sanitizeImageSrc`) | → **T-310** (`tests/store.test.js`) → **T-311** (чек PWA) |
 | **🥊 Миразим** | **T-204** (`HomePage.js` + GSAP) | → **T-205** (`CarFilters.js`) → **T-206** (`ComparePage.js` до 3 авто) |
-| **⚽ Ахмаджон** | **T-301** (`Toast.js` + `FavoritesPage.js`) | → **T-302** (`CheckoutPage.js`) → **T-303** (`DealerPage.js` + `DealerCarForm.js` + заявки) |
+| **⚽ Ахмаджон** | **T-302** (`CheckoutPage.js`) | → **T-303** (`DealerPage.js` + `DealerCarForm.js` с 4 фото) |
 
 ---
 
@@ -68,7 +68,7 @@
 - [x] **T-106**: `Header.js`, `Footer.js`, `MobileNav.js`, `navConfig.js`, `icons.js` и базовые SVG (`logo-autouz.svg`, `hero-showcase.svg`, `car-placeholder.svg`).
 - [x] **T-305**: Компонент `Loader.js` и скелетон загрузки Hero-блока.
 - [x] **T-307**: Компонент `Modal.js` и полировка адаптивности `375px+` в `CatalogPage.js` и `CarDetailsPage.js`.
-- [ ] **T-107**: SVG-логотипы 3 автосалонов (`dealer-1.svg`, `dealer-2.svg`, `dealer-3.svg`) в `public/images/dealers/` и подключение их в `src/pages/DealersPage.js`.
+- [x] **T-107**: SVG-логотипы 3 автосалонов (`dealer-1.svg`, `dealer-2.svg`, `dealer-3.svg`) в `public/images/dealers/` и обновление PWA-иконок в едином стиле.
   - *Ветка*: `feat/rufina-dealer-logos` | *Файлы*: `public/images/dealers/*`, `src/pages/DealersPage.js`
 - [ ] **T-308**: Красивые SVG-иллюстрации для пустых состояний (`empty-favorites.svg`, `empty-search.svg`, `404-car.svg`) в `public/images/` и подключение на страницах 404 и каталога.
   - *Ветка*: `feat/rufina-empty-illustrations` | *Файлы*: `public/images/*`, `src/app.js`, `src/pages/CatalogPage.js`
@@ -106,7 +106,7 @@
 
 ## ⚽ Ахмаджон (13 лет — Заказы, Избранное и Кабинет автосалона)
 *Фокус: уведомления, избранное, оформление покупки/теста-драйва и кабинет дилера.*
-- [ ] **T-301**: Система уведомлений (`Toast.js` через `eventBus` `'toast:show'`) + страница «Избранное» (`FavoritesPage.js` на `selectFavoriteCars()`), маршрут `'/favorites'` в `src/app.js`.
+- [x] **T-301**: Система уведомлений (`Toast.js` через `eventBus` `'toast:show'`) + страница «Избранное» (`FavoritesPage.js` на `selectFavoriteCars()`), маршрут `'/favorites'` в `src/app.js`.
   - *Ветка*: `feat/akhmadjon-toast-favorites` | *Файлы*: `src/components/ui/Toast.js`, `src/pages/FavoritesPage.js`, `src/app.js`
 - [ ] **T-302**: Страница оформления покупки / брони / тест-драйва (`CheckoutPage.js`): форма с валидацией `+998` (`validators.js`), отправка через `createOrder()` из `ordersService.js`, маршрут `'/checkout/:id'` в `src/app.js`.
   - *Ветка*: `feat/akhmadjon-checkout` | *Файлы*: `src/pages/CheckoutPage.js`, `src/app.js`
