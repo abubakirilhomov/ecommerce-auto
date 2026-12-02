@@ -218,3 +218,14 @@
   - Добавлен быстрый переход на `#/cars/${id}` при клике по карточке (`.car-card[data-car-id]`), не перехватывающий клики по ссылкам и кнопкам действий, а также очистка обработчика клика при размонтировании страницы.
 - **Как проверено**:
   - `npm run build` (`vite build`) выполнен успешно: 67 модулей, 0 ошибок.
+
+### [T-306] Аудит XSS и автотесты безопасности (`tests/security.test.js`)
+- **Исполнитель**: Абдуллох
+- **Ветка**: `feat/abdulloh-security-tests`
+- **Дата**: 2026-12-02
+- **Что сделано**:
+  - Проведён аудит XSS всех текущих страниц и компонентов (`AuthPage.js`, `CatalogPage.js`, `CarDetailsPage.js`, `DealersPage.js`, `CarCard.js`, `CarGallery.js`, `Header.js`, `MobileNav.js`, `Footer.js`, `Modal.js`, `InstallPrompt.js`, `app.js`) — во всех выводах пользовательских и API-данных используются `escapeHtml()` и `sanitizeUrl()`, опасных вызовов `eval()`/`new Function()` нет.
+  - Создан набор автотестов [tests/security.test.js](tests/security.test.js) на базе `node:test` и `node:assert/strict`: покрытие `sanitize.js` (`escapeHtml`, `sanitizeUrl`, `sanitizeText`), `validators.js` (телефон `+998`, цена, год, пробег, email, непустые поля, `validateForm`), XSS-проверки `CarCard`/`Modal`/`InstallPrompt` и статический аудит файлов `src/`.
+  - В [package.json](package.json) добавлен скрипт `test:security` (`node --test tests/security.test.js`).
+- **Как проверено**:
+  - Ожидает локального запуска `npm.cmd run test:security` и `npm.cmd run build` перед созданием PR.

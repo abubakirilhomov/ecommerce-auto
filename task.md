@@ -80,7 +80,7 @@
 - [x] **T-108**: Защита от XSS (`sanitize.js`: `escapeHtml`, `sanitizeUrl`, `sanitizeText`) и валидаторы (`validators.js`).
 - [x] **T-109**: PWA-индикатор оффлайн-режима и баннер установки (`InstallPrompt.js`).
 - [x] **T-304**: Авторизация и выбор роли (`AuthPage.js` + `authService.js`) + защита маршрута `/dealer`.
-- [ ] **T-306**: Аудит XSS всех страниц/компонентов + автотесты `tests/security.test.js` (проверка `sanitize.js` и `validators.js`) + скрипт `npm run test:security` в `package.json`.
+- [x] **T-306**: Аудит XSS всех страниц/компонентов + автотесты `tests/security.test.js` (проверка `sanitize.js` и `validators.js`) + скрипт `npm run test:security` в `package.json`.
   - *Ветка*: `feat/abdulloh-security-tests` | *Файлы*: `tests/security.test.js`, `package.json`
 - [ ] **T-310**: Автотесты ядра `tests/store.test.js` (проверка `selectFilteredCars`, `toggleFavorite`, `toggleCompare` с лимитом 3, `selectMarketStats`) + скрипт `npm run test`.
   - *Ветка*: `feat/abdulloh-store-tests` | *Файлы*: `tests/store.test.js`, `package.json`
