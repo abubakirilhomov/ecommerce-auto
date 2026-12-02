@@ -9,6 +9,7 @@ import {
 } from '../core/store.js';
 import { CarGallery, initCarGallery } from '../components/cars/CarGallery.js';
 import { CarCard, getFuelBadgeClass } from '../components/cars/CarCard.js';
+import { LoanCalculator, initLoanCalculator } from '../components/cars/LoanCalculator.js';
 import { formatMileage, formatUsdPrice, formatUzsPrice } from '../utils/formatters.js';
 import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
 
@@ -211,6 +212,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
 
   const carId = String(params?.id ?? '');
   let destroyGallery = () => {};
+  let destroyLoanCalc = () => {};
   let compareAlert = '';
   let currency = 'UZS';
 
@@ -232,6 +234,8 @@ export async function renderCarDetailsPage(outlet, params = {}) {
   function renderDetails() {
     destroyGallery();
     destroyGallery = () => {};
+    destroyLoanCalc();
+    destroyLoanCalc = () => {};
 
     const state = store.getState();
     const car = (state.cars || []).find((item) => String(item.id) === carId);
@@ -344,6 +348,8 @@ export async function renderCarDetailsPage(outlet, params = {}) {
 
           ${renderSpecsTable(car)}
 
+          ${LoanCalculator(car)}
+
           <!-- ═══ Блок «Похожие автомобили» ═══ -->
           ${similarBlock}
         </section>
@@ -351,6 +357,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
     );
 
     destroyGallery = initCarGallery(outlet);
+    destroyLoanCalc = initLoanCalculator(outlet);
   }
 
   function handleOutletClick(event) {
@@ -395,6 +402,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
     if (!document.body.contains(outlet)) {
       unsubscribe();
       destroyGallery();
+      destroyLoanCalc();
       return;
     }
     renderDetails();
@@ -406,6 +414,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
     outlet.removeEventListener('click', handleOutletClick);
     unsubscribe();
     destroyGallery();
+    destroyLoanCalc();
   };
 }
 

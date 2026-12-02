@@ -292,3 +292,13 @@
   - В [package.json](package.json) добавлен скрипт `test:security` (`node --test tests/security.test.js`).
 - **Как проверено**:
   - Ожидает локального запуска `npm.cmd run test:security` и `npm.cmd run build` перед созданием PR.
+
+### [T-211] Калькулятор автокредита / рассрочки (`LoanCalculator.js`)
+- **Исполнитель**: Ислом
+- **Ветка**: `feat/islom-loan-calculator`
+- **Дата**: 2026-12-02
+- **Что сделано**:
+  - Создан компонент `src/components/cars/LoanCalculator.js` (`LoanCalculator`, `initLoanCalculator`, `calculateLoan`): ползунки первоначального взноса (`10%–70%`), срока (`12–60 мес.`) и годовой ставки (`0%–28%`), мгновенный аннуитетный пересчёт первоначального взноса, суммы кредита и ежемесячного платежа в `UZS` и `USD` с защитой через `escapeHtml`.
+  - Компонент подключён в `src/pages/CarDetailsPage.js` (рендер под таблицей характеристик + очистка обработчика в cleanup).
+- **Как проверено**:
+  - `npm run build` (`vite build`) выполнен успешно.

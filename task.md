@@ -59,7 +59,7 @@
   - *Ветка*: `feat/islom-quick-view` | *Файлы*: `src/pages/CatalogPage.js`, `src/components/cars/CarCard.js`
 - [x] **T-210**: Переключатель валюты `UZS` / `USD` и бейджи статуса («В наличии» / «Под заказ», «Новый» / «С пробегом») в `src/pages/CarDetailsPage.js`.
   - *Ветка*: `feat/islom-details-badges` | *Файлы*: `src/pages/CarDetailsPage.js`
-- [ ] **T-211**: Калькулятор автокредита / рассрочки (`src/components/cars/LoanCalculator.js`): ползунки первоначального взноса (`10%–70%`), срока (`12–60 мес.`), ставки и расчёт ежемесячного платежа в `UZS` и `USD` + подключение в `src/pages/CarDetailsPage.js`.
+- [x] **T-211**: Калькулятор автокредита / рассрочки (`src/components/cars/LoanCalculator.js`): ползунки первоначального взноса (`10%–70%`), срока (`12–60 мес.`), ставки и расчёт ежемесячного платежа в `UZS` и `USD` + подключение в `src/pages/CarDetailsPage.js`.
   - *Ветка*: `feat/islom-loan-calculator` | *Файлы*: `src/components/cars/LoanCalculator.js`, `src/pages/CarDetailsPage.js`
 - [ ] **T-212**: Блок видео-обзоров авто (`src/components/cars/CarVideoSection.js`): карточки коротких видео-обзоров и тест-драйвов моделей (безопасный `sanitizeUrl`, модальный плеер через `Modal.js`) + подключение в `src/pages/CarDetailsPage.js`.
   - *Ветка*: `feat/islom-video-reviews` | *Файлы*: `src/components/cars/CarVideoSection.js`, `src/pages/CarDetailsPage.js`
