@@ -55,7 +55,7 @@
 - [x] **T-207**: Блок «Похожие автомобили» и кнопка «Оформить заявку / Тест-драйв» в `CarDetailsPage.js`.
 - [x] **T-208**: Сортировка в `src/pages/CatalogPage.js` по цене (`priceUZS` ↑ / ↓) и году (`year` ↓) вместе с поиском и пагинацией «Показать ещё».
   - *Ветка*: `feat/islom-catalog-sort` | *Файлы*: `src/pages/CatalogPage.js`
-- [ ] **T-209**: Быстрый просмотр авто (Quick View) в `CatalogPage.js` с использованием `Modal.js` (краткие характеристики, фото и ссылки «Подробнее» / «Заявка»).
+- [x] **T-209**: Быстрый просмотр авто (Quick View) в `CatalogPage.js` с использованием `Modal.js` (краткие характеристики, фото и ссылки «Подробнее» / «Заявка»).
   - *Ветка*: `feat/islom-quick-view` | *Файлы*: `src/pages/CatalogPage.js`, `src/components/cars/CarCard.js`
 - [ ] **T-210**: Переключатель валюты `UZS` / `USD` и бейджи статуса («В наличии» / «Под заказ», «Новый» / «С пробегом») в `src/pages/CarDetailsPage.js`.
   - *Ветка*: `feat/islom-details-badges` | *Файлы*: `src/pages/CarDetailsPage.js`

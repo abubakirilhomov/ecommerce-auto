@@ -250,3 +250,13 @@
   - В `src/app.js` инициализирован `initToast()`, подключен маршрут `/favorites` к `renderFavoritesPage` и предотвращено двойное срабатывание `toggle-favorite` в `initFavoriteDelegation()`.
 - **Как проверено**:
   - `npm run build` выполнен успешно после синхронизации с `origin/dev`.
+
+### [T-209] Быстрый просмотр автомобиля (Quick View) в каталоге
+- **Исполнитель**: Ислом
+- **Ветка**: `feat/islom-quick-view`
+- **Дата**: 2026-12-02
+- **Что сделано**:
+  - В `src/components/cars/CarCard.js` добавлена кнопка быстрого просмотра (`data-action="quick-view"`).
+  - В `src/pages/CatalogPage.js` реализована функция `renderQuickViewModal(car, currency)` с использованием компонента `Modal.js` (`openModal` / `closeModal`): фото с `sanitizeUrl` и fallback на `CAR_PLACEHOLDER`, бейджи статуса, цены в `UZS`/`USD`, краткие характеристики и ссылки «Подробнее» (`#/cars/:id`) и «Заявка / Тест-драйв» (`#/checkout/:id`). Весь динамический вывод экранирован через `escapeHtml`.
+- **Как проверено**:
+  - `npm run build` (`vite build`) выполнен успешно: 68 модулей, 0 ошибок.
