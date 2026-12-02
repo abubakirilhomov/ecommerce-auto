@@ -20,7 +20,7 @@ const PAGE_SIZE = 4;
  */
 function renderEmptyState() {
   return `
-    <div class="card bg-base-100 border border-base-300 shadow-sm p-8 sm:p-12 text-center max-w-lg mx-auto my-6">
+    <div class="card bg-base-100 border border-base-300 shadow-sm p-6 sm:p-12 text-center max-w-lg mx-auto my-6">
       <div class="mx-auto mb-4 w-14 h-14 rounded-full bg-base-200 flex items-center justify-center text-2xl" aria-hidden="true">
         🚗
       </div>
@@ -43,7 +43,7 @@ function renderEmptyState() {
  */
 function renderLoadingState() {
   return `
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
       ${Array.from({ length: 3 })
         .map(
           () => `
@@ -73,14 +73,14 @@ export async function renderCatalogPage(outlet) {
   renderToContainer(
     outlet,
     `
-      <section class="space-y-6" data-page="catalog">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-base-100 border border-base-300 rounded-2xl p-5 shadow-sm">
+      <section class="space-y-5 sm:space-y-6" data-page="catalog">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-base-100 border border-base-300 rounded-2xl p-4 sm:p-5 shadow-sm">
           <div>
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Каталог автомобилей</h1>
             <p class="text-sm text-base-content/70 mt-1" id="catalog-count">Загрузка каталога...</p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full md:w-auto">
             <input
               id="catalog-search"
               type="search"
@@ -88,7 +88,7 @@ export async function renderCatalogPage(outlet) {
               placeholder="Поиск по марке, модели, городу..."
               class="input input-bordered input-sm w-full sm:w-64"
             />
-            <div class="join" role="group" aria-label="Валюта">
+            <div class="join self-start sm:self-auto" role="group" aria-label="Валюта">
               <button type="button" class="btn btn-sm join-item btn-primary" data-currency="UZS">UZS</button>
               <button type="button" class="btn btn-sm join-item btn-ghost" data-currency="USD">USD</button>
             </div>
@@ -130,7 +130,7 @@ export async function renderCatalogPage(outlet) {
     if (alertEl) {
       alertEl.innerHTML = state.error
         ? `
-          <div role="alert" class="alert alert-error shadow-sm">
+          <div role="alert" class="alert alert-error shadow-sm flex-wrap gap-2">
             <span>${escapeHtml(state.error)}</span>
             <button type="button" class="btn btn-sm btn-ghost" data-action="retry-load">Повторить</button>
           </div>
@@ -156,7 +156,7 @@ export async function renderCatalogPage(outlet) {
 
     if (contentEl) {
       contentEl.innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           ${visibleCars
             .map((car) =>
               CarCard(car, {

@@ -167,3 +167,13 @@
   - Создан `src/components/ui/Loader.js` (спиннер с размерами `sm`, `md`, `lg`) и добавлен скелетон загрузки Hero-блока в `renderStarterHome` (`src/app.js`).
 - **Как проверено**:
   - `npm run build` выполнен успешно.
+
+### [T-307] Компонент `Modal.js` на DaisyUI и полировка адаптивности 375px+
+- **Исполнитель**: Руфина
+- **Ветка**: `feat/rufina-modal-polish`
+- **Дата**: 2026-12-02
+- **Что сделано**:
+  - Создан `src/components/ui/Modal.js` на базе DaisyUI `dialog.modal` (`modal-bottom sm:modal-middle`) с функциями `Modal({ id, title, contentHtml })`, `openModal(id)` и `closeModal(id)`, с экранированием `title`, `id` и `closeLabel` через `escapeHtml`.
+  - Проверены и улучшены отступы и адаптивность на ширине 375px+ в `src/pages/CatalogPage.js` (`p-4 sm:p-5`, `gap-4 sm:gap-5`, вертикальное перестроение поиска и переключателя валют на мобильных, `flex-wrap` у алерта) и `src/pages/CarDetailsPage.js` (`min-w-0` для колонок сетки вокруг Swiper-галереи, `max-w-full` у хлебных крошек, `flex-wrap` в блоке дилера, `w-full sm:w-auto sm:flex-1` для главной CTA-кнопки и равные кнопки «Избранное»/«Сравнить» на мобильных).
+- **Как проверено**:
+  - `npm run build` выполнен успешно (66 модулей, без ошибок); функции `Modal`, `openModal`, `closeModal` и экранирование XSS через `escapeHtml` проверены в Node.js.

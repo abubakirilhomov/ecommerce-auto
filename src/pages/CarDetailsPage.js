@@ -36,7 +36,7 @@ function renderSpecsTable(car) {
 
   return `
     <div class="card bg-base-100 border border-base-300 shadow-sm overflow-hidden">
-      <div class="card-body p-5">
+      <div class="card-body p-4 sm:p-5">
         <h2 class="card-title text-lg font-bold mb-2">Технические характеристики</h2>
         <div class="overflow-x-auto">
           <table class="table table-zebra table-sm sm:table-md">
@@ -45,8 +45,8 @@ function renderSpecsTable(car) {
                 .map(
                   ([label, value]) => `
                 <tr>
-                  <th class="font-medium text-base-content/70 w-1/2">${escapeHtml(label)}</th>
-                  <td class="font-semibold">${escapeHtml(value)}</td>
+                  <th class="font-medium text-base-content/70 w-2/5 sm:w-1/2 break-words">${escapeHtml(label)}</th>
+                  <td class="font-semibold break-words">${escapeHtml(value)}</td>
                 </tr>
               `
                 )
@@ -74,8 +74,8 @@ function renderDealerBlock(dealer) {
 
   return `
     <div class="card bg-base-200/70 border border-base-300 p-4 space-y-2">
-      <div class="flex items-center justify-between gap-2">
-        <div class="font-bold text-base">${escapeHtml(dealer.name)}</div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="font-bold text-base min-w-0 break-words">${escapeHtml(dealer.name)}</div>
         ${
           dealer.verified
             ? '<span class="badge badge-success badge-sm font-semibold">Проверенный салон</span>'
@@ -108,7 +108,7 @@ function renderDealerBlock(dealer) {
  */
 function renderNotFound(carId) {
   return `
-    <div class="card bg-base-100 border border-base-300 shadow-md p-8 sm:p-12 text-center max-w-xl mx-auto">
+    <div class="card bg-base-100 border border-base-300 shadow-md p-6 sm:p-12 text-center max-w-xl mx-auto">
       <h1 class="text-2xl font-bold mb-2">Автомобиль не найден</h1>
       <p class="text-sm text-base-content/70 mb-6">
         Объявление <span class="font-mono font-semibold">${escapeHtml(carId || '—')}</span> не найдено или было снято с продажи.
@@ -169,16 +169,16 @@ export async function renderCarDetailsPage(outlet, params = {}) {
     renderToContainer(
       outlet,
       `
-        <section class="space-y-6" data-page="car-details" data-car-id="${safeId}">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="text-sm breadcrumbs">
+        <section class="space-y-5 sm:space-y-6" data-page="car-details" data-car-id="${safeId}">
+          <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+            <div class="text-xs sm:text-sm breadcrumbs min-w-0 max-w-full">
               <ul>
                 <li><a href="#/">Главная</a></li>
                 <li><a href="#/catalog">Каталог</a></li>
                 <li class="font-semibold">${escapeHtml(title)}</li>
               </ul>
             </div>
-            <a href="#/catalog" class="btn btn-ghost btn-sm">← Назад в каталог</a>
+            <a href="#/catalog" class="btn btn-ghost btn-sm shrink-0">← Назад в каталог</a>
           </div>
 
           ${
@@ -187,13 +187,13 @@ export async function renderCarDetailsPage(outlet, params = {}) {
               : ''
           }
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div class="lg:col-span-7">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+            <div class="lg:col-span-7 min-w-0">
               ${CarGallery(car.images, title)}
             </div>
 
-            <div class="lg:col-span-5 card bg-base-100 border border-base-300 shadow-sm">
-              <div class="card-body p-5 space-y-4">
+            <div class="lg:col-span-5 min-w-0 card bg-base-100 border border-base-300 shadow-sm">
+              <div class="card-body p-4 sm:p-5 space-y-4">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="badge ${car.inStock ? 'badge-success' : 'badge-warning'} badge-sm font-semibold">
                     ${car.inStock ? 'В наличии' : 'Под заказ'}
@@ -210,7 +210,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
                 </div>
 
                 <div class="bg-base-200/70 rounded-2xl p-4 autouz-price">
-                  <div class="text-2xl sm:text-3xl font-extrabold text-primary tabular-nums">
+                  <div class="text-xl sm:text-3xl font-extrabold text-primary tabular-nums">
                     ${escapeHtml(formatUzsPrice(car.priceUZS))}
                   </div>
                   <div class="text-sm text-base-content/60 tabular-nums mt-0.5">
@@ -219,12 +219,12 @@ export async function renderCarDetailsPage(outlet, params = {}) {
                 </div>
 
                 <div class="flex flex-wrap gap-2">
-                  <a href="#/checkout/${safeId}" class="btn btn-primary flex-1">
+                  <a href="#/checkout/${safeId}" class="btn btn-primary w-full sm:w-auto sm:flex-1">
                     Заявка / Тест-драйв
                   </a>
                   <button
                     type="button"
-                    class="btn ${favorite ? 'btn-error' : 'btn-outline'}"
+                    class="btn flex-1 sm:flex-none ${favorite ? 'btn-error' : 'btn-outline'}"
                     data-action="toggle-favorite"
                     data-car-id="${safeId}"
                     aria-pressed="${favorite}"
@@ -233,7 +233,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
                   </button>
                   <button
                     type="button"
-                    class="btn ${inCompare ? 'btn-accent' : 'btn-outline'}"
+                    class="btn flex-1 sm:flex-none ${inCompare ? 'btn-accent' : 'btn-outline'}"
                     data-action="compare"
                     data-car-id="${safeId}"
                     aria-pressed="${inCompare}"
