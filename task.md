@@ -14,10 +14,10 @@
 
 | Ученик | Следующая задача | Дальше в цепочке до финала |
 | :--- | :--- | :--- |
-| **👑 Амирхон** | **T-119** (финальная интеграция всех страниц в `app.js`) | Финальное ревью и подготовка к Node.js/Express |
+| **👑 Амирхон** | **T-121** (Node.js + Express + `multer` в `backend/`) | → **T-122** (API генерации 3D `.glb` + `GLTFLoader`) → **T-119** (финальная интеграция) |
 | **🎬 Ислом** | **T-211** (`LoanCalculator.js` автокредит) | → **T-212** (`CarVideoSection.js` гибрид Instagram/TikTok/YouTube) |
 | **🎨 Руфина** | **T-308** (SVG для пустых состояний и 404) | → **T-309** (финальный UI-аудит `light`/`dark` на 375px+) |
-| **🛡 Абдуллох** | **T-310** (`tests/store.test.js`) | → **T-311** (финальный чек PWA и оффлайна) |
+| **🛡 Абдуллох** | **T-310** (`tests/store.test.js`) | → **T-311** (чек PWA) → **T-313** (гибрид `uploadService` под Express) |
 | **🥊 Миразим** | **T-204** (`HomePage.js` + GSAP) | → **T-205** (`CarFilters.js`) → **T-206** (`ComparePage.js` до 3 авто) |
 | **⚽ Ахмаджон** | **T-302** (`CheckoutPage.js`) | → **T-303** (`DealerPage.js` + `DealerCarForm.js` с 4 фото) |
 
@@ -44,6 +44,10 @@
   - *Ветка*: `feat/amirkhon-final-integration` | *Файлы*: `src/app.js`
 - [x] **T-120**: 3D / 360° просмотр авто на **Three.js** (`src/components/cars/Car3DViewer.js`): 3D-подиум с вращением мышкой/пальцем (`OrbitControls`), плавным показом 4 ракурсов (`angles: { front, right, back, left }` или fallback на `images`) и 3D-превью кузова со сменой цвета + вкладка «3D / 360° обзор» на `CarDetailsPage.js`.
   - *Ветка*: `feat/amirkhon-3d-viewer` | *Файлы*: `src/components/cars/Car3DViewer.js`, `src/pages/CarDetailsPage.js`
+- [ ] **T-121**: Собственный **Node.js + Express** бэкенд в `backend/` (`backend/package.json`, `backend/server.js`, `express`, `cors`, `multer`) на порту `3001`: совместимые эндпоинты `/cars`, `/dealers`, `/orders`, `/users` (чтение/запись `server/db.json`) + реальная загрузка фото `POST /api/upload` через `multer` в `backend/uploads/` с раздачей статики `/uploads/...` + корневой скрипт `npm run backend`.
+  - *Ветка*: `feat/amirkhon-express-backend` | *Файлы*: `backend/package.json`, `backend/server.js`, `backend/.env.example`, `package.json`
+- [ ] **T-122**: Генерация настоящей **3D-модели (`.glb`)** на Express + обновление `Car3DViewer.js`: эндпоинт `POST /api/3d/generate` в `backend/server.js` (принимает 1–4 фото / `carId`, вызывает Tripo3D или Meshy.ai API по ключу `MODEL3D_API_KEY` из `.env`, а без ключа — возвращает понятный статус/демо-`.glb`) + поддержка `GLTFLoader` в `src/components/cars/Car3DViewer.js` (если у авто есть `model3dUrl`, грузим `.glb`; иначе — 360° просмотр из 4 фото).
+  - *Ветка*: `feat/amirkhon-3d-glb-api` | *Файлы*: `backend/server.js`, `src/components/cars/Car3DViewer.js`, `src/services/carsService.js`
 
 ---
 
@@ -94,6 +98,8 @@
   - *Ветка*: `feat/abdulloh-pwa-audit` | *Файлы*: `public/manifest.webmanifest`, `vite.config.js`, `index.html`
 - [x] **T-312**: Безопасная загрузка фото автосалонами: создать `src/services/uploadService.js` (сжатие выбранного файла через `<canvas>` до `900px` JPEG/WebP Data URL, чтобы не перегружать `db.json`, с заделом под замену на `POST /api/upload` в Express) + добавить `sanitizeImageSrc()` в `src/utils/sanitize.js` (разрешает только `http:`, `https:`, `/...` и растровые `data:image/(jpeg|png|webp);base64,...`, блокируя `svg+xml` и `html`).
   - *Ветка*: `feat/abdulloh-image-upload` | *Файлы*: `src/services/uploadService.js`, `src/utils/sanitize.js`
+- [ ] **T-313**: Гибридный `uploadService.js` под Express: добавить отправку файла на `POST /api/upload` через `FormData` (если работает Express-бэкенд) с автоматическим fallback на локальное сжатие `<canvas>` (если запущен `json-server`), плюс проверку MIME-типа и автотест.
+  - *Ветка*: `feat/abdulloh-express-upload` | *Файлы*: `src/services/uploadService.js`, `tests/security.test.js`
 
 ---
 
