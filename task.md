@@ -42,7 +42,7 @@
   - *Ветка*: `feat/amirkhon-expand-db` | *Файлы*: `server/db.json`
 - [ ] **T-119**: Финальная интеграция в `src/app.js` (убрать все оставшиеся `renderPlaceholderPage`, проверить переходы между всеми 9 маршрутами) + финальное ревью PR.
   - *Ветка*: `feat/amirkhon-final-integration` | *Файлы*: `src/app.js`
-- [ ] **T-120**: 3D / 360° просмотр авто на **Three.js** (`src/components/cars/Car3DViewer.js`): 3D-подиум с вращением мышкой/пальцем (`OrbitControls`), плавным показом 4 ракурсов (`angles: { front, right, back, left }` или fallback на `images`) и 3D-превью кузова со сменой цвета + вкладка «3D / 360° обзор» на `CarDetailsPage.js`.
+- [x] **T-120**: 3D / 360° просмотр авто на **Three.js** (`src/components/cars/Car3DViewer.js`): 3D-подиум с вращением мышкой/пальцем (`OrbitControls`), плавным показом 4 ракурсов (`angles: { front, right, back, left }` или fallback на `images`) и 3D-превью кузова со сменой цвета + вкладка «3D / 360° обзор» на `CarDetailsPage.js`.
   - *Ветка*: `feat/amirkhon-3d-viewer` | *Файлы*: `src/components/cars/Car3DViewer.js`, `src/pages/CarDetailsPage.js`
 
 ---

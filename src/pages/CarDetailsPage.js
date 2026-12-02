@@ -7,7 +7,7 @@ import {
   toggleCompare,
   toggleFavorite,
 } from '../core/store.js';
-import { CarGallery, initCarGallery } from '../components/cars/CarGallery.js';
+import { Car3DViewer, initCar3DViewer } from '../components/cars/Car3DViewer.js';
 import { CarCard, getFuelBadgeClass } from '../components/cars/CarCard.js';
 import { formatMileage, formatUsdPrice, formatUzsPrice } from '../utils/formatters.js';
 import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
@@ -210,7 +210,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
   if (!outlet) return null;
 
   const carId = String(params?.id ?? '');
-  let destroyGallery = () => {};
+  let destroyMediaViewer = () => {};
   let compareAlert = '';
   let currency = 'UZS';
 
@@ -230,8 +230,8 @@ export async function renderCarDetailsPage(outlet, params = {}) {
   await loadInitialData();
 
   function renderDetails() {
-    destroyGallery();
-    destroyGallery = () => {};
+    destroyMediaViewer();
+    destroyMediaViewer = () => {};
 
     const state = store.getState();
     const car = (state.cars || []).find((item) => String(item.id) === carId);
@@ -274,7 +274,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
             <div class="lg:col-span-7 min-w-0">
-              ${CarGallery(car.images, title)}
+              ${Car3DViewer(car, title)}
             </div>
 
             <div class="lg:col-span-5 min-w-0 card bg-base-100 border border-base-300 shadow-sm">
@@ -350,7 +350,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
       `
     );
 
-    destroyGallery = initCarGallery(outlet);
+    destroyMediaViewer = initCar3DViewer(outlet, car);
   }
 
   function handleOutletClick(event) {
@@ -394,7 +394,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
   const unsubscribe = store.subscribe(() => {
     if (!document.body.contains(outlet)) {
       unsubscribe();
-      destroyGallery();
+      destroyMediaViewer();
       return;
     }
     renderDetails();
@@ -405,7 +405,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
   return () => {
     outlet.removeEventListener('click', handleOutletClick);
     unsubscribe();
-    destroyGallery();
+    destroyMediaViewer();
   };
 }
 
