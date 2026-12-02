@@ -8,14 +8,14 @@
 
 ---
 
-## 🎯 План до следующего урока (+1 день перерыва)
+## 🎯 План текущего спринта (обновлено 2026-12-02)
 
 | Ученик | Главная задача | Ветка (от `dev`) | Основные файлы |
 | :--- | :--- | :--- | :--- |
-| **Амирхон** | **T-115**: Страница автосалонов `/dealers` | `feat/amirkhon-dealers-page` | `src/pages/DealersPage.js`, `src/app.js` |
-| **Ислом** | **T-207**: Похожие авто + кнопка заявки в `CarDetailsPage` | `feat/islom-similar-cars` | `src/pages/CarDetailsPage.js` |
+| **Амирхон** | **T-116**: Страница конкретного дилера `/dealers/:id` | `feat/amirkhon-dealer-details` | `src/pages/DealersPage.js`, `src/app.js` |
+| **Ислом** | **T-208**: Сортировка по цене и году в `CatalogPage` | `feat/islom-catalog-sort` | `src/pages/CatalogPage.js` |
+| **Руфина** | **T-107**: SVG-логотипы автосалонов (Tashkent Auto Plaza, BYD Sergeli, Samarkand Motors) | `feat/rufina-dealer-logos` | `public/images/dealers/*` |
 | **Абдуллох** | **T-306**: Аудит безопасности и автотесты `tests/security.test.js` | `feat/abdulloh-security-tests` | `tests/security.test.js`, `package.json` |
-| **Руфина** | **T-307** (`Modal.js`) + **T-107** (SVG-логотипы автосалонов) | `feat/rufina-modal-polish` | `src/components/ui/Modal.js`, `public/images/*` |
 | **Миразим** | **T-204** (`HomePage.js` + GSAP) → затем **T-205** (`CarFilters.js`) | `feat/mirazim-gsap-home` | `src/utils/animations.js`, `src/pages/HomePage.js` |
 | **Ахмаджон** | **T-301** (`Toast.js` + `FavoritesPage.js`) → затем **T-302** | `feat/akhmadjon-toast-favorites` | `src/components/ui/Toast.js`, `src/pages/FavoritesPage.js` |
 
@@ -45,7 +45,9 @@
   - *Файлы*: `src/core/store.js`, `src/app.js`
 - [x] **T-114**: Добавить глобальное делегирование кликов по `[data-action="toggle-compare"]` в `src/app.js` (вызов `toggleCompare(carId)`, событие `'compare-change'` в `eventBus`, и `'toast:show'` при `limitReached`) + селектор `selectCarsByDealer(dealerId)` в `src/core/store.js`.
   - *Файлы*: `src/core/store.js`, `src/app.js`
-- [ ] **T-115**: Создать страницу автосалонов `src/pages/DealersPage.js` (список дилеров из `store`, рейтинг, город, телефон, количество авто через `selectCarsByDealer`) и подключить маршрут `/dealers` в `src/app.js`.
+- [x] **T-115**: Создать страницу автосалонов `src/pages/DealersPage.js` (список дилеров из `store`, рейтинг, город, телефон, количество авто через `selectCarsByDealer`) и подключить маршрут `/dealers` в `src/app.js`.
+  - *Файлы*: `src/pages/DealersPage.js`, `src/app.js`
+- [ ] **T-116**: Добавить страницу конкретного автосалона `renderDealerDetailsPage` (профиль дилера + сетка его автомобилей через `selectCarsByDealer` и `CarCard.js`) и подключить маршрут `/dealers/:id` в `src/app.js`.
   - *Файлы*: `src/pages/DealersPage.js`, `src/app.js`
 
 ### 🎨 Руфина (12 лет — UI/UX и Визуал)
@@ -76,8 +78,10 @@
   - *Файлы*: `src/pages/CatalogPage.js`
 - [x] **T-203**: Детальная страница авто (`CarDetailsPage.js`) + интерактивная галерея фото на **Swiper.js** (`CarGallery.js`) и таблица характеристик.
   - *Файлы*: `src/pages/CarDetailsPage.js`, `src/components/cars/CarGallery.js`
-- [ ] **T-207**: Добавить на `CarDetailsPage.js` блок «Похожие автомобили» (до 3 карточек `CarCard.js` того же кузова или марки) + кнопку «Быстрая заявка / Тест-драйв», ведущую на `#/checkout/${id}`.
+- [x] **T-207**: Блок «Похожие автомобили» (до 3 карточек `CarCard.js` того же `bodyType`/`brand`) и кнопка «Оформить заявку / Тест-драйв» на детальной странице.
   - *Файлы*: `src/pages/CarDetailsPage.js`
+- [ ] **T-208**: Добавить в `src/pages/CatalogPage.js` сортировку по цене (сначала дешевле / дороже) и году (сначала новее), а также быстрый переход по клику на карточку.
+  - *Файлы*: `src/pages/CatalogPage.js`
 
 ### 🥊 Миразим (14 лет — Интерактив, Фильтры и GSAP)
 *Фокус: скорость, динамика, анимации, сравнение авто.*
