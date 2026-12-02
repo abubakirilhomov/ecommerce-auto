@@ -9,10 +9,97 @@ import {
   toggleCompare,
   toggleFavorite,
 } from '../core/store.js';
-import { CarCard } from '../components/cars/CarCard.js';
-import { escapeHtml } from '../utils/sanitize.js';
+import { CAR_PLACEHOLDER, CarCard, getFuelBadgeClass } from '../components/cars/CarCard.js';
+import { Modal, closeModal, openModal } from '../components/ui/Modal.js';
+import { formatMileage, formatUsdPrice, formatUzsPrice } from '../utils/formatters.js';
+import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
 
 const PAGE_SIZE = 4;
+const QUICK_VIEW_MODAL_ID = 'catalog-quick-view-dialog';
+
+/**
+ * Рендерит содержимое модального окна быстрого просмотра автомобиля.
+ * @param {Object} car
+ * @param {'UZS'|'USD'} currency
+ * @returns {string}
+ */
+function renderQuickViewModal(car, currency) {
+  const safeId = escapeHtml(car?.id ?? '');
+  const title = `${car?.brand || ''} ${car?.model || ''}`.trim() || 'Автомобиль';
+  const rawImg = Array.isArray(car?.images) && car.images.length > 0 ? car.images[0] : '';
+  const imageUrl = sanitizeUrl(String(rawImg || ''), CAR_PLACEHOLDER, {
+    allowedProtocols: ['http:', 'https:'],
+  });
+  const isUzs = currency === 'UZS';
+  const primaryPrice = isUzs ? formatUzsPrice(car?.priceUZS) : formatUsdPrice(car?.priceUSD);
+  const secondaryPrice = isUzs ? formatUsdPrice(car?.priceUSD) : formatUzsPrice(car?.priceUZS);
+  const specs = car?.specs || {};
+  const fuelBadgeClass = getFuelBadgeClass(car?.fuelType);
+
+  const infoRows = [
+    ['Город', car?.city],
+    ['Кузов', car?.bodyType],
+    ['Пробег', formatMileage(car?.mileage)],
+    ['Коробка', car?.transmission],
+    ['Двигатель', specs.engine],
+    ['Мощность', specs.powerHp ? `${specs.powerHp} л.с.` : ''],
+  ].filter(([, val]) => val !== undefined && val !== null && String(val).trim() !== '');
+
+  const contentHtml = `
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
+      <div class="sm:col-span-6">
+        <img
+          src="${escapeHtml(imageUrl)}"
+          alt="${escapeHtml(title)}"
+          class="w-full h-48 sm:h-56 object-cover rounded-xl bg-base-200"
+          onerror="this.onerror=null;this.src='${escapeHtml(CAR_PLACEHOLDER)}'"
+        />
+      </div>
+      <div class="sm:col-span-6 space-y-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="badge ${car?.inStock ? 'badge-success' : 'badge-warning'} badge-sm font-semibold">
+            ${car?.inStock ? 'В наличии' : 'Под заказ'}
+          </span>
+          ${car?.year ? `<span class="badge badge-neutral badge-sm">${escapeHtml(car.year)}</span>` : ''}
+          ${car?.fuelType ? `<span class="badge ${fuelBadgeClass} badge-sm">${escapeHtml(car.fuelType)}</span>` : ''}
+        </div>
+        <div class="bg-base-200/70 rounded-xl p-3 autouz-price">
+          <div class="text-xl font-extrabold text-primary tabular-nums">${escapeHtml(primaryPrice)}</div>
+          <div class="text-xs text-base-content/60 tabular-nums">${escapeHtml(secondaryPrice)}</div>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs sm:text-sm">
+          ${infoRows
+            .map(
+              ([label, value]) => `
+            <div>
+              <dt class="text-base-content/60">${escapeHtml(label)}</dt>
+              <dd class="font-semibold">${escapeHtml(value)}</dd>
+            </div>
+          `
+            )
+            .join('')}
+        </dl>
+      </div>
+    </div>
+  `;
+
+  const footerHtml = `
+    <a href="#/cars/${safeId}" class="btn btn-outline btn-sm sm:btn-md" data-quick-view-link>
+      Подробнее
+    </a>
+    <a href="#/checkout/${safeId}" class="btn btn-primary btn-sm sm:btn-md" data-quick-view-link>
+      Заявка / Тест-драйв
+    </a>
+  `;
+
+  return Modal({
+    id: QUICK_VIEW_MODAL_ID,
+    title: `${title}${car?.year ? ` (${car.year})` : ''}`,
+    contentHtml,
+    footerHtml,
+    size: 'lg',
+  });
+}
 
 /**
  * Рендерит состояние «Ничего не найдено» со сбросом фильтров.
@@ -98,6 +185,7 @@ export async function renderCatalogPage(outlet) {
         <div id="catalog-alert"></div>
         <div id="catalog-content">${renderLoadingState()}</div>
         <div id="catalog-pagination" class="flex flex-col items-center gap-3 pt-2"></div>
+        <div id="catalog-quick-view-root"></div>
       </section>
     `
   );
@@ -106,6 +194,7 @@ export async function renderCatalogPage(outlet) {
   const alertEl = outlet.querySelector('#catalog-alert');
   const contentEl = outlet.querySelector('#catalog-content');
   const paginationEl = outlet.querySelector('#catalog-pagination');
+  const quickViewRoot = outlet.querySelector('#catalog-quick-view-root');
   const searchEl = outlet.querySelector('#catalog-search');
   const currencyButtons = outlet.querySelectorAll('[data-currency]');
 
@@ -202,13 +291,25 @@ export async function renderCatalogPage(outlet) {
     setFilters({ search: event.target.value });
   });
 
-  outlet.addEventListener('click', (event) => {
+  function handleOutletClick(event) {
+    if (event.target.closest('[data-quick-view-link]')) {
+      closeModal(QUICK_VIEW_MODAL_ID);
+      return;
+    }
+
     const actionEl = event.target.closest('[data-action]');
     if (!actionEl) return;
 
     const action = actionEl.dataset.action;
     if (action === 'toggle-favorite') {
       toggleFavorite(actionEl.dataset.carId);
+    } else if (action === 'quick-view') {
+      const carId = String(actionEl.dataset.carId || '');
+      const car = (store.getState().cars || []).find((item) => String(item.id) === carId);
+      if (car && quickViewRoot) {
+        quickViewRoot.innerHTML = renderQuickViewModal(car, currency);
+        openModal(QUICK_VIEW_MODAL_ID);
+      }
     } else if (action === 'compare') {
       const res = toggleCompare(actionEl.dataset.carId);
       if (res.limitReached && alertEl) {
@@ -228,7 +329,9 @@ export async function renderCatalogPage(outlet) {
     } else if (action === 'retry-load') {
       loadInitialData({ force: true });
     }
-  });
+  }
+
+  outlet.addEventListener('click', handleOutletClick);
 
   const unsubscribe = store.subscribe(() => {
     if (!document.body.contains(outlet)) {
@@ -242,7 +345,10 @@ export async function renderCatalogPage(outlet) {
   await loadInitialData();
   renderList();
 
-  return unsubscribe;
+  return () => {
+    outlet.removeEventListener('click', handleOutletClick);
+    unsubscribe();
+  };
 }
 
 export default renderCatalogPage;
