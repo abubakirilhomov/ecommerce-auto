@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 264" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Страница не найдена</title>
+  <desc id="desc">Автомобиль свернул не туда и ищет правильную дорогу.</desc>
+  <path d="M53 214c36-22 70-30 123-30s87 8 123 30" stroke="#C69A42" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 11"/>
+  <circle cx="176" cy="121" r="95" fill="#C69A42" fill-opacity=".1"/>
+  <path d="M96 142c10-24 18-38 28-49 8-9 19-14 33-14h39c14 0 25 5 33 14 10 11 18 25 28 49l20 10c7 4 11 11 11 19v20h-27a24 24 0 0 0-48 0h-72a24 24 0 0 0-48 0H66v-20c0-8 4-15 11-19l19-10Z" fill="#C69A42" stroke="#A77720" stroke-width="5" stroke-linejoin="round"/>
+  <path d="m132 101-17 36h122l-17-36c-3-7-10-11-18-11h-52c-8 0-15 4-18 11Z" fill="#C69A42" fill-opacity=".3" stroke="#C69A42" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M147 97v39m47-39v39" stroke="#C69A42" stroke-width="3"/>
+  <circle cx="101" cy="191" r="15" fill="#16181D" stroke="#F5F5F4" stroke-width="5"/>
+  <circle cx="251" cy="191" r="15" fill="#16181D" stroke="#F5F5F4" stroke-width="5"/>
+  <path d="M72 62h30m-15-15v30m178 5h20m-10-10v20" stroke="#C69A42" stroke-width="4" stroke-linecap="round"/>
+  <path d="M158 57h36" stroke="#C69A42" stroke-width="7" stroke-linecap="round" stroke-opacity=".45"/>
+</svg>

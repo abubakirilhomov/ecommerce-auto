@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Автомобиль ищет дорогу</title>
+  <desc id="desc">Стилизованный автомобиль с увеличительным стеклом на спокойном фоне.</desc>
+  <path d="M54 192c24-14 53-21 106-21s82 7 106 21" stroke="#C69A42" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 10"/>
+  <circle cx="160" cy="116" r="78" fill="#C69A42" fill-opacity=".12"/>
+  <circle cx="160" cy="116" r="58" fill="#C69A42" fill-opacity=".12" stroke="#C69A42" stroke-width="3"/>
+  <path d="m202 158 34 34" stroke="#C69A42" stroke-width="12" stroke-linecap="round"/>
+  <path d="m112 126 12-27c2-5 7-8 12-8h38c5 0 10 3 12 8l12 27 13 7c4 2 6 6 6 10v17h-18a17 17 0 0 0-34 0h-32a17 17 0 0 0-34 0H82v-17c0-4 2-8 6-10l24-7Z" fill="#C69A42" stroke="#A77720" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m130 99-9 22h61l-9-22a6 6 0 0 0-6-4h-31a6 6 0 0 0-6 4Z" fill="#C69A42" fill-opacity=".35" stroke="#C69A42" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="118" cy="161" r="10" fill="#16181D" stroke="#F5F5F4" stroke-width="4"/>
+  <circle cx="190" cy="161" r="10" fill="#16181D" stroke="#F5F5F4" stroke-width="4"/>
+  <path d="M73 68h28M87 54v28M238 87h18m-9-9v18" stroke="#C69A42" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -70,9 +70,9 @@
 - [x] **T-307**: Компонент `Modal.js` и полировка адаптивности `375px+` в `CatalogPage.js` и `CarDetailsPage.js`.
 - [ ] **T-107**: SVG-логотипы 3 автосалонов (`dealer-1.svg`, `dealer-2.svg`, `dealer-3.svg`) в `public/images/dealers/` и подключение их в `src/pages/DealersPage.js`.
   - *Ветка*: `feat/rufina-dealer-logos` | *Файлы*: `public/images/dealers/*`, `src/pages/DealersPage.js`
-- [ ] **T-308**: Красивые SVG-иллюстрации для пустых состояний (`empty-favorites.svg`, `empty-search.svg`, `404-car.svg`) в `public/images/` и подключение на страницах 404 и каталога.
+- [x] **T-308**: Красивые SVG-иллюстрации для пустых состояний (`empty-favorites.svg`, `empty-search.svg`, `404-car.svg`) в `public/images/` и подключение на страницах 404 и каталога.
   - *Ветка*: `feat/rufina-empty-illustrations` | *Файлы*: `public/images/*`, `src/app.js`, `src/pages/CatalogPage.js`
-- [ ] **T-309**: Финальный UI-аудит всех страниц (`light` и `dark` темы, экраны `375px`, `768px`, `1280px`, единые отступы и контрастность).
+- [x] **T-309**: Финальный UI-аудит всех страниц (`light` и `dark` темы, экраны `375px`, `768px`, `1280px`, единые отступы и контрастность).
   - *Ветка*: `feat/rufina-final-ui-audit` | *Файлы*: `src/styles/main.css`, `src/pages/*`
 
 ---

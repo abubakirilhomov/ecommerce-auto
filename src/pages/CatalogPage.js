@@ -65,12 +65,10 @@ function sortCars(cars, sortBy, currency) {
  */
 function renderEmptyState() {
   return `
-    <div class="card bg-base-100 border border-base-300 shadow-sm p-6 sm:p-12 text-center max-w-lg mx-auto my-6">
-      <div class="mx-auto mb-4 w-14 h-14 rounded-full bg-base-200 flex items-center justify-center text-2xl" aria-hidden="true">
-        🚗
-      </div>
-      <h2 class="text-xl font-bold mb-2">Ничего не найдено</h2>
-      <p class="text-sm text-base-content/70 mb-6">
+    <section class="card bg-base-100 border border-base-300 shadow-sm p-5 sm:p-8 md:p-12 text-center max-w-2xl mx-auto my-6" aria-labelledby="catalog-empty-title">
+      <img src="/images/empty-search.svg" alt="Автомобиль ищет дорогу к вам" class="w-full max-w-[15rem] sm:max-w-[18rem] mx-auto mb-5" width="288" height="216" />
+      <h2 id="catalog-empty-title" class="text-xl sm:text-2xl font-bold mb-2">Ничего не найдено</h2>
+      <p class="text-sm sm:text-base text-base-content/75 mb-6 max-w-lg mx-auto">
         По текущим параметрам поиска и фильтрации автомобили не найдены. Попробуйте сбросить фильтры.
       </p>
       <div class="card-actions justify-center">
@@ -78,7 +76,7 @@ function renderEmptyState() {
           Сбросить фильтры
         </button>
       </div>
-    </div>
+    </section>
   `;
 }
 

@@ -109,19 +109,19 @@ function render404Page(outlet, params = {}) {
   renderToContainer(
     outlet,
     `
-      <div class="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
-        <div class="text-8xl font-black text-primary opacity-20 select-none mb-4">404</div>
-        <h2 class="text-3xl font-bold mb-3">Страница не найдена</h2>
-        <p class="opacity-70 mb-2 max-w-md">
-          Маршрут <code class="bg-base-200 px-2 py-0.5 rounded text-sm">${badPath}</code>
+      <section class="flex w-full min-w-0 flex-col items-center justify-center min-h-[60vh] text-center px-4 py-8 sm:py-12" aria-labelledby="not-found-title">
+        <img src="/images/404-car.svg" alt="Автомобиль не нашёл нужную страницу" class="w-full max-w-[18rem] sm:max-w-[22rem] mb-5" width="352" height="264" />
+        <h2 id="not-found-title" class="max-w-full text-xl sm:text-3xl font-bold mb-3">Страница не найдена</h2>
+        <p class="text-base-content/75 mb-2 max-w-full sm:max-w-md break-words">
+          Маршрут <code class="bg-base-200 px-2 py-0.5 rounded text-sm break-all">${badPath}</code>
           не существует в AutoUz.
         </p>
-        <p class="opacity-50 text-sm mb-8">Проверьте адрес или вернитесь на главную.</p>
+        <p class="text-base-content/75 text-sm mb-8 max-w-full break-words">Проверьте адрес или вернитесь на главную.</p>
         <div class="flex flex-wrap justify-center gap-3">
           <a href="#/" class="btn btn-primary">На главную</a>
           <a href="#/catalog" class="btn btn-outline">Каталог авто</a>
         </div>
-      </div>
+      </section>
     `
   );
 }
@@ -286,7 +286,20 @@ function bootstrap() {
       { path: '/dealers/:id', render: renderDealerDetailsPage },
       { path: '/cars/:id', render: renderCarDetailsPage },
       { path: '/compare', render: renderPlaceholderPage('Сравнение авто', 'Раздел в разработке (Миразим)') },
-      { path: '/favorites', render: renderPlaceholderPage('Избранное', 'Раздел в разработке (Ахмаджон)') },
+      {
+        path: '/favorites',
+        render: (outlet) =>
+          renderToContainer(
+            outlet,
+            `
+              <section class="card bg-base-100 border border-base-300 shadow-sm p-5 sm:p-8 text-center max-w-2xl mx-auto" aria-labelledby="favorites-placeholder-title">
+                <img src="/images/empty-favorites.svg" alt="Машина ждёт, когда её добавят в избранное" class="w-full max-w-[15rem] sm:max-w-[18rem] mx-auto mb-5" width="288" height="216" />
+                <h2 id="favorites-placeholder-title" class="text-2xl font-bold mb-2">Избранное</h2>
+                <p class="text-base-content/75">Раздел в разработке (Ахмаджон).</p>
+              </section>
+            `
+          ),
+      },
       { path: '/checkout/:id', render: renderPlaceholderPage('Оформление заявки', 'Раздел в разработке (Ахмаджон)') },
       {
         path: '/dealer',

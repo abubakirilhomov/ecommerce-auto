@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Избранное пока пусто</title>
+  <desc id="desc">Автомобиль и большое сердце, которое можно добавить в избранное.</desc>
+  <circle cx="151" cy="124" r="84" fill="#C69A42" fill-opacity=".1"/>
+  <path d="M64 193c30-13 62-18 96-18s66 5 96 18" stroke="#C69A42" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 10"/>
+  <path d="M194 53c-13-15-39-7-39 13 0 18 39 40 39 40s39-22 39-40c0-20-26-28-39-13Z" fill="#C69A42" stroke="#A77720" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m91 133 12-27c2-5 7-8 12-8h38c5 0 10 3 12 8l12 27 13 7c4 2 6 6 6 10v17h-18a17 17 0 0 0-34 0h-32a17 17 0 0 0-34 0H61v-17c0-4 2-8 6-10l24-7Z" fill="#C69A42" stroke="#A77720" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m109 106-9 22h61l-9-22a6 6 0 0 0-6-4h-31a6 6 0 0 0-6 4Z" fill="#C69A42" fill-opacity=".35" stroke="#C69A42" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="97" cy="168" r="10" fill="#16181D" stroke="#F5F5F4" stroke-width="4"/>
+  <circle cx="169" cy="168" r="10" fill="#16181D" stroke="#F5F5F4" stroke-width="4"/>
+</svg>
