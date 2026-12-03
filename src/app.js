@@ -9,6 +9,7 @@ import { renderCatalogPage } from './pages/CatalogPage.js';
 import { renderCarDetailsPage } from './pages/CarDetailsPage.js';
 import { renderDealerDetailsPage, renderDealersPage } from './pages/DealersPage.js';
 import { renderFavoritesPage } from './pages/FavoritesPage.js';
+import { renderDealerPage } from './pages/DealerPage.js';
 import { escapeHtml } from './utils/sanitize.js';
 import { initInstallPrompt } from './components/ui/InstallPrompt.js';
 import { Loader } from './components/ui/Loader.js';
@@ -305,9 +306,7 @@ function bootstrap() {
       { path: '/checkout/:id', render: renderPlaceholderPage('Оформление заявки', 'Раздел в разработке (Ахмаджон)') },
       {
         path: '/dealer',
-        render: protectDealerRoute(
-          renderPlaceholderPage('Кабинет автосалона', 'Раздел в разработке (Ахмаджон + Абдуллох)')
-        ),
+        render: protectDealerRoute(renderDealerPage),
       },
       { path: '/auth', render: renderAuthPage },
       // T-112: полноценный 404-обработчик вместо заглушки
