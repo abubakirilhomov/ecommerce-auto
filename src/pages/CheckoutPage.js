@@ -95,13 +95,20 @@ export async function renderCheckoutPage(outlet, params = {}) {
     submitButton.textContent = 'Отправка…';
     submitError.classList.add('hidden');
     try {
-      await createOrder({
+      const createdOrder = await createOrder({
         carId: String(car.id),
         dealerId: String(car.dealerId || ''),
         customerName: values.customerName.trim(),
         customerPhone: normalizeUzPhone(values.customerPhone),
         type: ORDER_TYPES.some(({ value }) => value === values.type) ? values.type : 'purchase',
       });
+      try {
+        const orderIds = JSON.parse(localStorage.getItem('autouz_my_orders') || '[]');
+        const safeIds = Array.isArray(orderIds) ? orderIds.filter((id) => typeof id === 'string' || typeof id === 'number').map(String) : [];
+        if (createdOrder?.id && !safeIds.includes(String(createdOrder.id))) {
+          localStorage.setItem('autouz_my_orders', JSON.stringify([...safeIds, String(createdOrder.id)]));
+        }
+      } catch { /* storage may be disabled; order creation still succeeded */ }
       showToast({ message: 'Заявка отправлена. Автосалон свяжется с вами.', type: 'success' });
       renderToContainer(outlet, `
         <section class="card bg-base-100 border border-base-300 shadow-sm p-6 sm:p-10 text-center max-w-xl mx-auto">
