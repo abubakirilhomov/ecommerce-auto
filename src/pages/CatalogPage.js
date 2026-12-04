@@ -13,6 +13,7 @@ import { CAR_PLACEHOLDER, CarCard, getFuelBadgeClass } from '../components/cars/
 import { Modal, closeModal, openModal } from '../components/ui/Modal.js';
 import { formatMileage, formatUsdPrice, formatUzsPrice } from '../utils/formatters.js';
 import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
+import { CarFilters } from '../components/cars/CarFilters.js';
 
 const PAGE_SIZE = 4;
 const QUICK_VIEW_MODAL_ID = 'catalog-quick-view-dialog';
@@ -236,6 +237,7 @@ export async function renderCatalogPage(outlet) {
           </div>
         </div>
 
+        <div id="catalog-filters">${CarFilters(store.getState(), store.getState().filters)}</div>
         <div id="catalog-alert"></div>
         <div id="catalog-content">${renderLoadingState()}</div>
         <div id="catalog-pagination" class="flex flex-col items-center gap-3 pt-2"></div>
@@ -345,6 +347,15 @@ export async function renderCatalogPage(outlet) {
   searchEl?.addEventListener('input', (event) => {
     visibleCount = PAGE_SIZE;
     setFilters({ search: event.target.value });
+  });
+
+  outlet.querySelector('#catalog-filters')?.addEventListener('change', (event) => {
+    const input = event.target.closest('[data-car-filter]');
+    if (!input) return;
+    const key = input.dataset.carFilter;
+    const value = key === 'maxPriceUZS' ? (input.value ? Number(input.value) : null) : input.value;
+    visibleCount = PAGE_SIZE;
+    setFilters({ [key]: value });
   });
 
   sortEl?.addEventListener('change', (event) => {
