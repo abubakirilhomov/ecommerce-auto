@@ -8,18 +8,19 @@
 
 ---
 
-## 🗺 Дорожная карта до релиза (Roadmap по участникам)
+## 🗺 Дорожная карта: Этап B → C (Спринт 4: Боевой Backend)
 
-Каждый участник идёт по своей цепочке задач **сверху вниз** (1 задача = 1 ветка от `dev` = 1 PR в `dev`).
+Подробный план перехода от задеплоенного MVP к боевому продукту и React: [ROADMAP_B_TO_C.md](./docs/ROADMAP_B_TO_C.md).
+Каждый участник идёт по своей задаче (1 задача = 1 ветка от `dev` = 1 PR в `dev`).
 
-| Ученик | Следующая задача | Дальше в цепочке до финала |
+| Ученик | Текущая задача (Спринт 4) | Следующий этап (Спринт 5) |
 | :--- | :--- | :--- |
-| **👑 Амирхон** | **T-122** (API генерации 3D `.glb` + `GLTFLoader`) | → **T-119** (финальная интеграция и деплой) |
-| **🎬 Ислом** | **T-213** (Поделиться авто + Print/PDF версия) | Полировка медиа-карточки |
-| **🎨 Руфина** | **T-314** (Логотипы дилеров в `DealersPage` + SVG-бейджи брендов) | Финальный визуальный лоск |
-| **🛡 Абдуллох** | **T-313** (гибрид `uploadService` под Express) | Финальный аудит перед деплоем |
-| **🥊 Миразим** | **T-204** (`HomePage.js` + GSAP) | → **T-205** (`CarFilters.js`) → **T-206** (`ComparePage.js` до 3 авто) |
-| **⚽ Ахмаджон** | **T-315** (Мои заявки клиента: статусы брони/теста-драйва) | Тестирование воронки заказов |
+| **👑 Амирхон** | **T-401** (MongoDB Atlas + Mongoose схемы + `seed.js`) | Миграция ядра на React |
+| **🛡 Абдуллох** | **T-402** (JWT + `bcrypt` + middleware ролей + `apiClient.js`) | Защита роутов в React |
+| **🎬 Ислом** | **T-403** (Cloudinary `POST /api/upload` + API отзывов 1–5★) | Компоненты каталога на React |
+| **⚽ Ахмаджон** | **T-404** (Telegram-уведомления при `POST /orders` + статистика дилера) | Кабинет дилера и заказы на React |
+| **🥊 Миразим** | **T-405** (Счётчик просмотров `POST /cars/:id/view` + автотесты API) | Главная и фильтры на React |
+| **🎨 Руфина** | **T-406** (`ReviewSection.js`, статус входа в `Header`, статус БД в `Footer`) | Дизайн-система в React |
 
 ---
 
@@ -128,4 +129,23 @@
   - *Ветка*: `feat/akhmadjon-dealer-cabinet` | *Файлы*: `src/pages/DealerPage.js`, `src/components/dealer/DealerCarForm.js`, `src/app.js`
 - [x] **T-315**: История и статус заявок клиента («Мои заявки»): при отправке заявки в `CheckoutPage.js` сохранять `id` заказа в `localStorage` (`autouz_my_orders`), а в `FavoritesPage.js` (или отдельной вкладке в `AuthPage.js`) показывать список отправленных клиентом заявок и их актуальный статус (`pending` / `confirmed` / `cancelled`) из `ordersService`.
   - *Ветка*: `feat/akhmadjon-my-orders` | *Файлы*: `src/pages/CheckoutPage.js`, `src/pages/FavoritesPage.js`
+
+---
+
+## 🔥 Спринт 4: Боевой Production Backend (MongoDB Atlas + Cloudinary + JWT + Telegram)
+
+> **Правило совместимости**: если `MONGODB_URI` или `CLOUDINARY_*` не заданы в `.env`, бэкенд продолжает работать локально на `server/db.json` и `backend/uploads/`.
+
+- [ ] **T-401 (Амирхон)**: Подключение **MongoDB Atlas** (`mongoose` в `backend/`): создать `backend/db/connect.js` и модели (`Car`, `Dealer`, `Order`, `User`, `Review` в `backend/models/`), скрипт `backend/seed.js` для переноса `server/db.json` в MongoDB, и перевести CRUD `/cars`, `/dealers`, `/orders`, `/users` в `backend/server.js` на MongoDB (с fallback на `db.json` при пустом `MONGODB_URI`).
+  - *Ветка*: `feat/amirkhon-mongodb-models` | *Файлы*: `backend/package.json`, `backend/db/connect.js`, `backend/models/*`, `backend/seed.js`, `backend/server.js`
+- [ ] **T-402 (Абдуллох)**: Настоящая **JWT-авторизация** и защита API: подключить `bcryptjs`, `jsonwebtoken` и `express-rate-limit` в `backend/`; добавить `POST /api/auth/register` и `POST /api/auth/login`, middleware `requireAuth` и `requireDealer` на `POST/PATCH/DELETE /cars` и `PATCH /orders`; обновить `src/services/authService.js` и `src/services/apiClient.js` (отправка заголовка `Authorization: Bearer <token>`).
+  - *Ветка*: `feat/abdulloh-jwt-auth` | *Файлы*: `backend/middleware/auth.js`, `backend/server.js`, `src/services/authService.js`, `src/services/apiClient.js`
+- [ ] **T-403 (Ислом)**: Облачная загрузка фото **Cloudinary** + API отзывов: подключить `cloudinary` в `POST /api/upload` (`backend/server.js`, с fallback на локальный `uploads/` при отсутствии ключей) + добавить эндпоинты `GET /cars/:id/reviews` и `POST /cars/:id/reviews` (оценка 1–5★, автор, текст) + подключить форму отзывов на `CarDetailsPage.js`.
+  - *Ветка*: `feat/islom-cloudinary-reviews` | *Файлы*: `backend/server.js`, `src/services/carsService.js`, `src/pages/CarDetailsPage.js`
+- [ ] **T-404 (Ахмаджон)**: **Telegram-уведомления** и аналитика дилера: при `POST /orders` отправлять уведомление в Telegram Bot API (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) о новой заявке/тест-драйве; добавить `GET /dealers/:id/stats` (кол-во авто, просмотры, заявки по статусам) и блок аналитики в `src/pages/DealerPage.js`.
+  - *Ветка*: `feat/akhmadjon-telegram-stats` | *Файлы*: `backend/services/telegramService.js`, `backend/server.js`, `src/pages/DealerPage.js`
+- [ ] **T-405 (Миразим)**: Серверный счётчик просмотров и автотесты API: добавить `POST /cars/:id/view` (увеличивает `views` авто в БД и вызывается с `CarDetailsPage.js`, чтобы «Популярные авто» на `HomePage.js` строились по реальным просмотрам) + написать автотесты API `tests/api.test.js` (`GET /health`, `GET /cars`, `POST /orders`, `POST /cars/:id/view`).
+  - *Ветка*: `feat/mirazim-views-api-tests` | *Файлы*: `backend/server.js`, `src/pages/CarDetailsPage.js`, `tests/api.test.js`
+- [ ] **T-406 (Руфина)**: UI-обновление под боевой бэкенд: создать `src/components/cars/ReviewSection.js` (красивые карточки отзывов с рейтингом 1–5★), добавить отображение текущего пользователя/роли и кнопки «Выйти» в `Header.js` / `MobileNav.js`, и индикатор статуса подключения к API (`/health`) в `Footer.js`.
+  - *Ветка*: `feat/rufina-sprint4-ui` | *Файлы*: `src/components/cars/ReviewSection.js`, `src/components/layout/Header.js`, `src/components/layout/MobileNav.js`, `src/components/layout/Footer.js`
 
