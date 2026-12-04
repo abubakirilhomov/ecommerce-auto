@@ -282,6 +282,38 @@ app.post('/api/upload', upload.single('file'), (request, response, next) => {
   }
 });
 
+app.post('/api/3d/generate', async (request, response, next) => {
+  try {
+    const { carId, imageUrls } = request.body || {};
+    if (!Array.isArray(imageUrls) || imageUrls.length < 1 || imageUrls.length > 4 || imageUrls.some((url) => typeof url !== 'string' || !/^(https?:\/\/|data:image\/(jpeg|png|webp);base64,)/i.test(url))) {
+      throw createHttpError(400, 'Provide 1 to 4 valid image URLs or raster image data URLs');
+    }
+    const apiKey = process.env.MODEL3D_API_KEY;
+    if (!apiKey) return response.status(202).json({ status: 'demo', carId: carId || null, model3dUrl: null, message: 'Set MODEL3D_API_KEY in backend/.env to generate a GLB model.', imageCount: imageUrls.length });
+    const result = await fetch('https://api.meshy.ai/openapi/v1/multi-image-to-3d', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image_urls: imageUrls, target_formats: ['glb'] }),
+    });
+    const payload = await result.json();
+    if (!result.ok) throw createHttpError(502, '3D provider rejected the generation request');
+    response.status(202).json({ status: 'processing', provider: 'meshy', carId: carId || null, taskId: payload.id });
+  } catch (error) { next(error); }
+});
+
+app.get('/api/3d/tasks/:taskId', async (request, response, next) => {
+  try {
+    const apiKey = process.env.MODEL3D_API_KEY;
+    if (!apiKey) throw createHttpError(503, 'Set MODEL3D_API_KEY in backend/.env to check generation status');
+    const taskId = String(request.params.taskId || '');
+    if (!/^[\w-]{1,100}$/.test(taskId)) throw createHttpError(400, 'Invalid model task id');
+    const result = await fetch(`https://api.meshy.ai/openapi/v1/multi-image-to-3d/${encodeURIComponent(taskId)}`, { headers: { Authorization: `Bearer ${apiKey}` } });
+    const payload = await result.json();
+    if (!result.ok) throw createHttpError(502, 'Could not read model generation status');
+    response.json({ status: payload.status, model3dUrl: payload.model_urls?.glb || null, progress: payload.progress ?? 0 });
+  } catch (error) { next(error); }
+});
+
 app.use((_request, _response, next) => next(createHttpError(404, 'Route not found')));
 
 app.use((error, _request, response, _next) => {

@@ -409,3 +409,48 @@
   - В [index.html](index.html) добавлены PWA meta-теги (`mobile-web-app-capable`, `apple-mobile-web-app-capable`, `apple-mobile-web-app-status-bar-style`, `apple-mobile-web-app-title`) и `<link rel="apple-touch-icon" href="/icons/icon-192.svg" />`.
 - **Как проверено**:
   - Проверено соответствие иконок в `public/icons/`; ожидает локальной проверки `npm.cmd run build` и `npm.cmd run preview` (DevTools → Application → Manifest / Service Workers / Offline).
+
+### [T-119] Completed and integrated
+- Date: 2026-12-04
+- Changes: Integrated all route pages, removed the placeholder renderer, and checked the registered routes.
+- Verification: individual npm run build and final integration npm run build passed.
+
+### [T-122] Completed and integrated
+- Date: 2026-12-04
+- Changes: Added Meshy generation/status endpoints and GLTFLoader model support.
+- Verification: individual npm run build and final integration npm run build passed.
+
+### [T-204] Completed and integrated
+- Date: 2026-12-04
+- Changes: Added animated homepage, featured cars, and market statistics.
+- Verification: individual npm run build and final integration npm run build passed.
+
+### [T-205] Completed and integrated
+- Date: 2026-12-04
+- Changes: Added catalog brand, city, fuel, and maximum-price filters.
+- Verification: individual npm run build and final integration npm run build passed.
+
+### [T-206] Completed and integrated
+- Date: 2026-12-04
+- Changes: Added comparison page and best-value modal for up to three cars.
+- Verification: individual npm run build and final integration npm run build passed.
+
+### [T-213] Completed and integrated
+- Date: 2026-12-04
+- Changes: Added car sharing and print/PDF actions.
+- Verification: individual npm run build and final integration npm run build passed.
+
+### [T-313] Completed and integrated
+- Date: 2026-12-04
+- Changes: Added Express upload with canvas fallback and MIME autotest.
+- Verification: individual npm run build and final integration npm run build passed.
+
+### [T-314] Completed and integrated
+- Date: 2026-12-04
+- Changes: Added dealer logos and seven brand badges.
+- Verification: individual npm run build and final integration npm run build passed.
+
+### [T-315] Completed and integrated
+- Date: 2026-12-04
+- Changes: Added saved order IDs and current customer order statuses.
+- Verification: individual npm run build and final integration npm run build passed.

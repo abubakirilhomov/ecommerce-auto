@@ -11,6 +11,8 @@ import { renderDealerDetailsPage, renderDealersPage } from './pages/DealersPage.
 import { renderFavoritesPage } from './pages/FavoritesPage.js';
 import { renderCheckoutPage } from './pages/CheckoutPage.js';
 import { renderDealerPage } from './pages/DealerPage.js';
+import { renderHomePage } from './pages/HomePage.js';
+import { renderComparePage } from './pages/ComparePage.js';
 import { escapeHtml } from './utils/sanitize.js';
 import { initInstallPrompt } from './components/ui/InstallPrompt.js';
 import { Loader } from './components/ui/Loader.js';
@@ -85,20 +87,6 @@ async function renderStarterHome(outlet) {
     // T-112: глобальный обработчик ошибок API — показываем понятный баннер
     renderApiErrorPage(err, outlet);
   }
-}
-
-function renderPlaceholderPage(title, ownerHint) {
-  return (outlet) => {
-    renderToContainer(
-      outlet,
-      `
-        <div class="card bg-base-100 shadow-md p-8 text-center max-w-xl mx-auto">
-          <h2 class="text-2xl font-bold mb-2">${escapeHtml(title)}</h2>
-          <p class="opacity-75">${escapeHtml(ownerHint)}</p>
-        </div>
-      `
-    );
-  };
 }
 
 /**
@@ -297,12 +285,12 @@ function bootstrap() {
   const appOutlet = document.getElementById('app');
   const router = new Router(
     [
-      { path: '/', render: renderStarterHome },
+      { path: '/', render: renderHomePage },
       { path: '/catalog', render: renderCatalogPage },
       { path: '/dealers', render: renderDealersPage },
       { path: '/dealers/:id', render: renderDealerDetailsPage },
       { path: '/cars/:id', render: renderCarDetailsPage },
-      { path: '/compare', render: renderPlaceholderPage('Сравнение авто', 'Раздел в разработке (Миразим)') },
+      { path: '/compare', render: renderComparePage },
       { path: '/favorites', render: renderFavoritesPage },
       { path: '/checkout/:id', render: renderCheckoutPage },
       {

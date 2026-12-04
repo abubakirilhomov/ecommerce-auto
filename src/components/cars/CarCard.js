@@ -80,6 +80,8 @@ export function CarCard(car, options = {}) {
   const city         = escapeHtml(car?.city         ?? '');
 
   const title = `${brand} ${model}`.trim() || 'Автомобиль';
+  const brandKey = String(car?.brand || '').toLowerCase().replace(/[^a-z]/g, '');
+  const brandLogo = ({ chevrolet: 'chevrolet', byd: 'byd', kia: 'kia', hyundai: 'hyundai', chery: 'chery', jetour: 'jetour', liauto: 'li-auto' })[brandKey];
 
   // ── Цены (строго priceUZS и priceUSD из db.json) ───────────
   const isUzs = String(currency).toUpperCase() === 'UZS';
@@ -124,6 +126,7 @@ export function CarCard(car, options = {}) {
 
     <!-- Top badges: year + bodyType -->
     <div class="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
+      ${brandLogo ? `<img src="/images/brands/${brandLogo}.svg" alt="${brand} logotipi" class="w-12 h-8 rounded bg-white/90 object-contain p-1" loading="lazy" />` : ''}
       ${year ? `<span class="badge badge-neutral badge-sm font-semibold">${year}</span>` : ''}
       ${bodyType ? `<span class="badge badge-ghost badge-sm bg-base-100/90 font-medium">${bodyType}</span>` : ''}
     </div>

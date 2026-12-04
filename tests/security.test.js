@@ -9,6 +9,7 @@ import {
   calculateResizedDimensions,
   validateImageFile,
 } from '../src/services/uploadService.js';
+import { uploadService } from '../src/services/uploadService.js';
 import {
   isNonEmpty,
   isValidEmail,
@@ -153,6 +154,13 @@ describe('uploadService.js — проверка фото и расчёт раз�
     assert.equal(validateImageFile({ type: 'text/html', size: 512 }).valid, false);
     assert.equal(validateImageFile({ type: 'image/jpeg', size: 0 }).valid, false);
     assert.equal(validateImageFile({ type: 'image/jpeg', size: 15 * 1024 * 1024 }).valid, false);
+  });
+
+  it('uploadCarPhoto rejects unsupported MIME types before attempting network upload', async () => {
+    await assert.rejects(
+      uploadService.uploadCarPhoto({ type: 'image/svg+xml', size: 32 }),
+      /JPG, PNG|WebP/i
+    );
   });
 
   it('calculateResizedDimensions масштабирует до 900px с сохранением пропорций', () => {

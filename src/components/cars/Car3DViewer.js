@@ -178,15 +178,17 @@ function createCarModel(THREE, scene) {
   return { body, bodyMaterial, materials: [...materials], geometries: [...geometries] };
 }
 
-async function mountThreeScene(canvas, root) {
+async function mountThreeScene(canvas, root, modelUrl = '') {
   let THREE;
   let OrbitControls;
   let renderer;
+  let GLTFLoader;
   try {
     [THREE, { OrbitControls }] = await Promise.all([
       import('three'),
       import('three/addons/controls/OrbitControls.js'),
-    ]);
+      modelUrl ? import('three/addons/loaders/GLTFLoader.js') : Promise.resolve({}),
+    ]).then(([three, controls, loader]) => { GLTFLoader = loader.GLTFLoader; return [three, controls]; });
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
   } catch {
     root.querySelector('[data-car-3d-error]')?.classList.remove('hidden');
@@ -215,7 +217,16 @@ async function mountThreeScene(canvas, root) {
   floor.position.y = -0.02;
   scene.add(floor);
 
-  const model = createCarModel(THREE, scene);
+  let model;
+  if (modelUrl && GLTFLoader) {
+    try {
+      const gltf = await new GLTFLoader().loadAsync(modelUrl);
+      scene.add(gltf.scene);
+      const geometries = []; const materials = [];
+      gltf.scene.traverse((item) => { if (item.isMesh) { geometries.push(item.geometry); (Array.isArray(item.material) ? item.material : [item.material]).forEach((material) => materials.push(material)); } });
+      model = { bodyMaterial: { color: { set() {} } }, geometries, materials };
+    } catch { model = createCarModel(THREE, scene); }
+  } else model = createCarModel(THREE, scene);
   const controls = new OrbitControls(camera, canvas);
   controls.target.set(0, 0.78, 0);
   controls.enableDamping = true;
@@ -316,7 +327,8 @@ export function initCar3DViewer(container, car) {
       });
       if (selected === '3d' && canvas && !threeScene) {
         if (!sceneLoadPromise) {
-          sceneLoadPromise = mountThreeScene(canvas, root)
+          const modelUrl = sanitizeUrl(String(car?.model3dUrl || ''), '', { allowedProtocols: ['http:', 'https:'] });
+          sceneLoadPromise = mountThreeScene(canvas, root, modelUrl)
             .then((scene) => {
               if (isDisposed) scene.destroy();
               else threeScene = scene;

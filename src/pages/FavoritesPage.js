@@ -10,6 +10,7 @@ import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
 import { formatUzsPrice, formatUsdPrice, formatMileage } from '../utils/formatters.js';
 import { Loader } from '../components/ui/Loader.js';
 import { showToast } from '../components/ui/Toast.js';
+import { getOrderById } from '../services/ordersService.js';
 
 const FALLBACK_CAR_IMAGE = '/images/car-placeholder.svg';
 
@@ -139,7 +140,7 @@ function renderErrorState(errorMessage) {
   `;
 }
 
-function buildPageHtml({ isLoading, loadError, favoriteCars }) {
+function buildPageHtml({ isLoading, loadError, favoriteCars, orders = [] }) {
   const count = favoriteCars.length;
 
   let bodyMarkup = '';
@@ -182,6 +183,10 @@ function buildPageHtml({ isLoading, loadError, favoriteCars }) {
         </div>
       </div>
 
+      <section class="card bg-base-100 border border-base-300 shadow-sm p-4 sm:p-5" aria-labelledby="my-orders-title">
+        <h2 id="my-orders-title" class="text-xl font-bold">Mening arizalarim</h2>
+        ${orders.length ? `<div class="overflow-x-auto mt-3"><table class="table"><thead><tr><th>Buyurtma</th><th>Avtomobil</th><th>Sana</th><th>Holati</th></tr></thead><tbody>${orders.map((order) => `<tr><td>#${escapeHtml(order.id)}</td><td>${escapeHtml(order.carTitle || order.carId || '—')}</td><td>${escapeHtml(order.createdAt ? new Date(order.createdAt).toLocaleDateString() : '—')}</td><td><span class="badge ${order.status === 'confirmed' ? 'badge-success' : order.status === 'cancelled' ? 'badge-error' : 'badge-warning'}">${escapeHtml(order.status || 'pending')}</span></td></tr>`).join('')}</tbody></table></div>` : '<p class="text-sm opacity-70 mt-2">Hozircha yuborilgan arizalar yo‘q.</p>'}
+      </section>
       ${bodyMarkup}
     </section>
   `;
@@ -195,13 +200,14 @@ export async function renderFavoritesPage(outlet) {
   let isDisposed = false;
   let isLoading = false;
   let loadError = '';
+  let myOrders = [];
 
   const renderView = () => {
     if (isDisposed) return;
     const favoriteCars = selectFavoriteCars(store.getState());
     renderToContainer(
       outlet,
-      buildPageHtml({ isLoading, loadError, favoriteCars })
+      buildPageHtml({ isLoading, loadError, favoriteCars, orders: myOrders })
     );
   };
 
@@ -229,6 +235,13 @@ export async function renderFavoritesPage(outlet) {
       return;
     }
 
+    renderView();
+  };
+
+  const loadMyOrders = async () => {
+    let ids = [];
+    try { const stored = JSON.parse(localStorage.getItem('autouz_my_orders') || '[]'); ids = Array.isArray(stored) ? [...new Set(stored.map(String))].slice(-50) : []; } catch { ids = []; }
+    myOrders = (await Promise.all(ids.map((id) => getOrderById(encodeURIComponent(id)).catch(() => null)))).filter(Boolean);
     renderView();
   };
 
@@ -281,6 +294,7 @@ export async function renderFavoritesPage(outlet) {
   });
 
   renderView();
+  loadMyOrders();
   await loadCarsIfNeeded(false);
 
   return () => {
