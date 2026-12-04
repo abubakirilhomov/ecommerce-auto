@@ -89,20 +89,6 @@ async function renderStarterHome(outlet) {
   }
 }
 
-function renderPlaceholderPage(title, ownerHint) {
-  return (outlet) => {
-    renderToContainer(
-      outlet,
-      `
-        <div class="card bg-base-100 shadow-md p-8 text-center max-w-xl mx-auto">
-          <h2 class="text-2xl font-bold mb-2">${escapeHtml(title)}</h2>
-          <p class="opacity-75">${escapeHtml(ownerHint)}</p>
-        </div>
-      `
-    );
-  };
-}
-
 /**
  * T-112: Отображает страницу 404 с понятным UI и ссылкой на главную.
  * Вызывается роутером при маршруте '*'.
