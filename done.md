@@ -21,6 +21,18 @@
 
 ## 🏆 Выполненные задачи
 
+### [T-121] Express-бэкенд и загрузка фотографий
+- **Исполнитель**: Амирхон
+- **Ветка**: `feat/amirkhon-express-backend`
+- **Дата**: 2026-12-04
+- **Что сделано**:
+  - Созданы `backend/package.json`, `backend/server.js` и `backend/.env.example`; добавлены Express CRUD-эндпоинты для `cars`, `dealers`, `orders` и `users`, работающие с `server/db.json`.
+  - Добавлена загрузка JPEG/PNG/WebP через `POST /api/upload` в `backend/uploads/`, раздача файлов по `/uploads/...`, настройки CORS и корневой скрипт `npm run backend`.
+  - Добавлены backend-зависимости и исключения `.gitignore` для `.env` и загруженных фотографий.
+- **Как проверено**:
+  - `npm run build` выполнен успешно; `git diff --check` выполнен успешно.
+  - На отдельной копии базы проверены `GET /cars`, CRUD `/users`, загрузка PNG и доступность загруженного файла по `/uploads/...`.
+
 ### [T-117] Статистика рынка и фильтр автосалонов по городу
 - **Исполнитель**: Амирхон
 - **Ветка**: `feat/amirkhon-market-stats`
