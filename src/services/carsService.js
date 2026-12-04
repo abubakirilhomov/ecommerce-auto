@@ -83,3 +83,16 @@ export const carsService = {
     });
   },
 };
+const API_URL = import.meta.env?.VITE_API_URL || 'http://localhost:3001';
+
+export async function generateCarModel(carId, imageUrls) {
+  const response = await fetch(`${API_URL}/api/3d/generate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ carId, imageUrls }) });
+  if (!response.ok) throw new Error(`3D model generation failed (${response.status})`);
+  return response.json();
+}
+
+export async function getCarModelTask(taskId) {
+  const response = await fetch(`${API_URL}/api/3d/tasks/${encodeURIComponent(taskId)}`);
+  if (!response.ok) throw new Error(`3D model status failed (${response.status})`);
+  return response.json();
+}
