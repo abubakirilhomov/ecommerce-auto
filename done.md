@@ -378,3 +378,14 @@
   - В [package.json](package.json) добавлен скрипт `"test": "node --test tests/store.test.js tests/security.test.js"`.
 - **Как проверено**:
   - Ожидает локального запуска `npm.cmd run test` и `npm.cmd run build`.
+
+### [T-311] Финальная проверка и полировка PWA
+- **Исполнитель**: Абдуллох
+- **Ветка**: `feat/abdulloh-pwa-audit`
+- **Дата**: 2026-12-02
+- **Что сделано**:
+  - В [public/manifest.webmanifest](public/manifest.webmanifest) добавлены `id: "/"`, `scope: "/"`, а иконка `512x512` разделена на отдельные записи с `purpose: "any"` и `purpose: "maskable"` (без предупреждений Lighthouse).
+  - В [vite.config.js](vite.config.js) расширен `includeAssets` (`logo-autouz.svg`, `car-placeholder.svg`, `hero-showcase.svg`), добавлены `cleanupOutdatedCaches`, `clientsClaim`, `skipWaiting`, `navigateFallback: '/index.html'` и `runtimeCaching` для шрифтов Google Fonts и фото Unsplash.
+  - В [index.html](index.html) добавлены PWA meta-теги (`mobile-web-app-capable`, `apple-mobile-web-app-capable`, `apple-mobile-web-app-status-bar-style`, `apple-mobile-web-app-title`) и `<link rel="apple-touch-icon" href="/icons/icon-192.svg" />`.
+- **Как проверено**:
+  - Проверено соответствие иконок в `public/icons/`; ожидает локальной проверки `npm.cmd run build` и `npm.cmd run preview` (DevTools → Application → Manifest / Service Workers / Offline).
