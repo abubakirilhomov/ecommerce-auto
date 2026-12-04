@@ -21,6 +21,19 @@
 
 ## 🏆 Выполненные задачи
 
+### [Audit] Финальный аудит безопасности и совместимости перед Спринтом 4
+- **Исполнитель**: Абдуллох
+- **Ветка**: `feat/abdulloh-final-audit`
+- **Дата**: 2026-12-05
+- **Что сделано**:
+  - В [src/components/cars/CarCard.js](src/components/cars/CarCard.js) удалено обращение к необъявленной переменной `brandLogo` (устранявшее ошибку `ReferenceError`).
+  - В [src/components/cars/Car3DViewer.js](src/components/cars/Car3DViewer.js), [src/pages/CatalogPage.js](src/pages/CatalogPage.js) и [src/pages/FavoritesPage.js](src/pages/FavoritesPage.js) проверка URL изображений переведена на `sanitizeImageSrc()` (добавлена поддержка `car.imageAngles` в `Car3DViewer.js` и безопасных Data URL с `<canvas>`).
+  - В [src/services/uploadService.js](src/services/uploadService.js) усилена проверка расширений файлов и MIME-типа ответа Express.
+  - В [tests/security.test.js](tests/security.test.js) добавлены XSS-тесты для `DealerCarForm`, `CarVideoSection`, `LoanCalculator`, `CarFilters`, `CarCompareModal` и тесты гибридного `uploadService`.
+  - В `done.md` удалены остаточные маркеры `<<<<<<< HEAD`.
+- **Как проверено**:
+  - Ожидает локального запуска `npm.cmd run test` и `npm.cmd run build` в Git Bash.
+
 ### [T-121] Express-бэкенд и загрузка фотографий
 - **Исполнитель**: Амирхон
 - **Ветка**: `feat/amirkhon-express-backend`
@@ -95,7 +108,6 @@
 - **Как проверено**:
   - `npm run build` выполнен успешно.
 
-<<<<<<< HEAD
 ### [T-110] Расширение `store.js` и фильтрация в `carsService.js`
 - **Исполнитель**: Амирхон
 - **Ветка / Коммит**: `feat/amirxon-store-selectors`
@@ -106,7 +118,6 @@
 - **Как проверено**:
   - `npm run build` прошел успешно; селекторы фильтрации, `toggleFavorite` и `toggleCompare` (включая ограничение до 3 авто) проверены автотестом на данных из `server/db.json`.
 
-<<<<<<< HEAD
 ### [T-105] Настройка дизайн-системы и тем DaisyUI (AutoUz)
 - **Исполнитель**: Руфина
 - **Ветка**: `feat/rufina-daisyui-theme`
@@ -261,7 +272,6 @@
 - **Как проверено**:
   - `npm run build` (`vite build`) выполнен успешно: 64 модуля, 0 ошибок.
 
-<<<<<<< HEAD
 ### [T-116] Страница профиля автосалона `/dealers/:id`
 - **Исполнитель**: Амирхон
 - **Ветка**: `feat/amirkhon-dealer-details`

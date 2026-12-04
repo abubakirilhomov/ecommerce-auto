@@ -1,6 +1,6 @@
 import { CarGallery, initCarGallery } from './CarGallery.js';
 import { CAR_PLACEHOLDER } from './CarCard.js';
-import { escapeHtml, sanitizeUrl } from '../../utils/sanitize.js';
+import { escapeHtml, sanitizeImageSrc } from '../../utils/sanitize.js';
 
 const BODY_COLORS = [
   { label: 'Белый', value: '#f4f4f2' },
@@ -25,9 +25,15 @@ const CAMERA_VIEWS = {
 };
 
 function getAngleImages(car) {
-  const angleImages = car?.angles && typeof car.angles === 'object'
+  const rawAngles =
+    car?.angles && typeof car.angles === 'object'
+      ? car.angles
+      : car?.imageAngles && typeof car.imageAngles === 'object'
+        ? car.imageAngles
+        : null;
+  const angleImages = rawAngles
     ? Object.entries(ANGLE_LABELS)
-        .map(([key, label]) => ({ label, url: car.angles[key] }))
+        .map(([key, label]) => ({ label, url: rawAngles[key] }))
         .filter((item) => typeof item.url === 'string' && item.url.trim())
     : [];
   const source = angleImages.length
@@ -39,9 +45,7 @@ function getAngleImages(car) {
 
   return source.slice(0, 4).map((item) => ({
     label: item.label,
-    url: sanitizeUrl(String(item.url || ''), CAR_PLACEHOLDER, {
-      allowedProtocols: ['http:', 'https:'],
-    }),
+    url: sanitizeImageSrc(String(item.url || ''), CAR_PLACEHOLDER),
   }));
 }
 

@@ -28,6 +28,11 @@ import {
   validateYear,
 } from '../src/utils/validators.js';
 import { CarCard, CAR_PLACEHOLDER } from '../src/components/cars/CarCard.js';
+import { CarCompareModal } from '../src/components/cars/CarCompareModal.js';
+import { CarFilters } from '../src/components/cars/CarFilters.js';
+import { CarVideoSection } from '../src/components/cars/CarVideoSection.js';
+import { LoanCalculator } from '../src/components/cars/LoanCalculator.js';
+import { DealerCarForm } from '../src/components/dealer/DealerCarForm.js';
 import { Modal } from '../src/components/ui/Modal.js';
 import { InstallPrompt } from '../src/components/ui/InstallPrompt.js';
 
@@ -149,8 +154,11 @@ describe('uploadService.js — проверка фото и расчёт раз�
     assert.equal(validateImageFile({ type: 'image/png', size: 2048 }).valid, true);
     assert.equal(validateImageFile({ type: 'image/webp', size: 4096 }).valid, true);
 
+    assert.equal(validateImageFile({ type: 'image/jpeg', size: 1024, name: 'car.jpg' }).valid, true);
+
     assert.equal(validateImageFile(null).valid, false);
     assert.equal(validateImageFile({ type: 'image/svg+xml', size: 512 }).valid, false);
+    assert.equal(validateImageFile({ type: 'image/jpeg', size: 512, name: 'evil.svg' }).valid, false);
     assert.equal(validateImageFile({ type: 'text/html', size: 512 }).valid, false);
     assert.equal(validateImageFile({ type: 'image/jpeg', size: 0 }).valid, false);
     assert.equal(validateImageFile({ type: 'image/jpeg', size: 15 * 1024 * 1024 }).valid, false);
@@ -161,6 +169,74 @@ describe('uploadService.js — проверка фото и расчёт раз�
       uploadService.uploadCarPhoto({ type: 'image/svg+xml', size: 32 }),
       /JPG, PNG|WebP/i
     );
+  });
+
+  it('uploadCarPhoto отправляет FormData на Express и отклоняет опасный ответ сервера', async () => {
+    const originalFetch = globalThis.fetch;
+    let capturedUrl = '';
+    let capturedInit = null;
+
+    globalThis.fetch = async (url, init) => {
+      capturedUrl = url;
+      capturedInit = init;
+      return new Response(
+        JSON.stringify({ url: '/uploads/audit-car.webp', mimeType: 'image/webp' }),
+        { status: 201, headers: { 'Content-Type': 'application/json' } }
+      );
+    };
+
+    try {
+      const file = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/webp' });
+      const result = await uploadService.uploadCarPhoto(file);
+
+      assert.equal(capturedUrl, 'http://localhost:3001/api/upload');
+      assert.equal(capturedInit.method, 'POST');
+      assert.ok(capturedInit.body instanceof FormData);
+      assert.equal(result.url, 'http://localhost:3001/uploads/audit-car.webp');
+      assert.equal(result.mimeType, 'image/webp');
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it('uploadCarPhoto использует fallback на <canvas> при 404 (режим json-server)', async () => {
+    const originalFetch = globalThis.fetch;
+    const originalDocument = globalThis.document;
+    const originalImage = globalThis.Image;
+
+    class MockImage {
+      constructor() {
+        this.naturalWidth = 1800;
+        this.naturalHeight = 1200;
+      }
+      set src(value) {
+        this._src = value;
+        queueMicrotask(() => this.onload?.());
+      }
+    }
+
+    globalThis.Image = MockImage;
+    globalThis.document = {
+      createElement: () => ({
+        width: 0,
+        height: 0,
+        getContext: () => ({ fillStyle: '', fillRect() {}, drawImage() {} }),
+        toDataURL: () => 'data:image/webp;base64,UklGRh4AAABXRUJQ',
+      }),
+    };
+    globalThis.fetch = async () => new Response('{}', { status: 404 });
+
+    try {
+      const jpgBlob = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' });
+      const res = await uploadService.uploadCarPhoto(jpgBlob);
+      assert.equal(res.url, 'data:image/webp;base64,UklGRh4AAABXRUJQ');
+      assert.equal(res.width, 900);
+      assert.equal(res.height, 600);
+    } finally {
+      globalThis.fetch = originalFetch;
+      globalThis.document = originalDocument;
+      globalThis.Image = originalImage;
+    }
   });
 
   it('calculateResizedDimensions масштабирует до 900px с сохранением пропорций', () => {
@@ -313,6 +389,54 @@ describe('UI-компоненты и аудит кода — отсутстви�
     const pwaHtml = InstallPrompt({ isOffline: true, canInstall: true });
     assert.ok(pwaHtml.includes('Оффлайн-режим'));
     assert.ok(pwaHtml.includes('Установить'));
+  });
+
+  it('Новые компоненты (DealerCarForm, CarVideoSection, LoanCalculator, CarFilters, CarCompareModal) защищены от XSS', () => {
+    const dealerFormHtml = DealerCarForm({
+      car: {
+        brand: '<script>alert(1)</script>',
+        model: 'Onix',
+        imageAngles: { front: 'data:image/svg+xml,<svg onload=alert(1)>' },
+      },
+      errors: { form: '"><img src=x onerror=alert(1)>' },
+    });
+    assert.ok(!dealerFormHtml.includes('<script>alert(1)</script>'));
+    assert.ok(!dealerFormHtml.includes('data:image/svg+xml'));
+    assert.ok(dealerFormHtml.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
+
+    const videoHtml = CarVideoSection({
+      brand: '<script>xss()</script>',
+      model: 'Monza',
+      videoReviews: [
+        { url: 'javascript:alert(1)', title: '<img src=x onerror=alert(1)>' },
+        { url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', title: '<b>Обзор</b>' },
+      ],
+    });
+    assert.ok(!videoHtml.includes('<script>xss()</script>'));
+    assert.ok(!videoHtml.includes('javascript:alert(1)'));
+    assert.ok(videoHtml.includes('&lt;b&gt;Обзор&lt;/b&gt;'));
+
+    const loanHtml = LoanCalculator({ priceUZS: 300000000, priceUSD: 24000 });
+    assert.ok(loanHtml.includes('id="loan-calculator"'));
+
+    const filtersHtml = CarFilters(
+      { cars: [{ brand: '<script>x</script>', city: 'Ташкент', fuelType: 'Бензин' }] },
+      { maxPriceUZS: '"><svg onload=alert(1)>' }
+    );
+    assert.ok(!filtersHtml.includes('<script>x</script>'));
+    assert.ok(!filtersHtml.includes('<svg onload=alert(1)>'));
+
+    const compareHtml = CarCompareModal([
+      { brand: '<script>cmp()</script>', model: 'L7', year: 2025, priceUZS: 500000000 },
+    ]);
+    assert.ok(!compareHtml.includes('<script>cmp()</script>'));
+    assert.ok(compareHtml.includes('&lt;script&gt;cmp()&lt;/script&gt;'));
+  });
+
+  it('Car3DViewer.js использует sanitizeImageSrc для проверки ракурсов', () => {
+    const viewerPath = path.join(SRC_DIR, 'components', 'cars', 'Car3DViewer.js');
+    const content = fs.readFileSync(viewerPath, 'utf8');
+    assert.ok(content.includes('sanitizeImageSrc'));
   });
 
   it('Исходники в src/ не содержат eval(), new Function() или прямых javascript:-ссылок', () => {
