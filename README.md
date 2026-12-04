@@ -4,6 +4,9 @@
 
 Проект строится на **HTML, Tailwind CSS, DaisyUI и модульном Vanilla JS** с использованием **Vite** так, чтобы архитектура повторяла паттерны **React** (компоненты, props, централизованный state, сервисный слой API) и легко масштабировалась при переходе на React + Node.js/Express.
 
+- 🌐 **Production Frontend (Vercel)**: https://auto-uz.vercel.app
+- ⚙️ **Production Backend API (Render)**: https://ecommerce-auto.onrender.com/health
+
 ---
 
 ## 🎯 Бизнес-логика платформы
