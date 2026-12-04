@@ -14,13 +14,18 @@ const PORT = Number(process.env.PORT) || 3001;
 const HOST = process.env.HOST || '127.0.0.1';
 const DB_FILE = path.resolve(BACKEND_DIR, process.env.DB_FILE || '../server/db.json');
 const UPLOAD_DIR = path.resolve(BACKEND_DIR, process.env.UPLOAD_DIR || './uploads');
+const MODEL3D_DIR = path.join(UPLOAD_DIR, 'models');
 const MAX_UPLOAD_SIZE_MB = Math.max(1, Number(process.env.MAX_UPLOAD_SIZE_MB) || 10);
+const MAX_MODEL_SIZE_MB = Math.max(1, Number(process.env.MAX_MODEL_SIZE_MB) || 75);
+const MODEL3D_API_KEY = process.env.MODEL3D_API_KEY?.trim();
+const MESHY_API_URL = 'https://api.meshy.ai/openapi/v2';
 const COLLECTIONS = ['cars', 'dealers', 'orders', 'users'];
 const IMAGE_EXTENSIONS = new Map([
   ['image/jpeg', '.jpg'],
   ['image/png', '.png'],
   ['image/webp', '.webp'],
 ]);
+const CAR_ANGLE_KEYS = ['front', 'right', 'back', 'left'];
 
 const app = express();
 let writeQueue = Promise.resolve();
@@ -143,6 +148,77 @@ function parseRecord(body) {
     throw createHttpError(400, 'Request body must be a JSON object');
   }
   return body;
+}
+
+function getCarPhotoUrls(car) {
+  const anglePhotos = CAR_ANGLE_KEYS
+    .map((angle) => car?.angles?.[angle])
+    .filter((url) => typeof url === 'string' && url.trim());
+  const photos = anglePhotos.length ? anglePhotos : (Array.isArray(car?.images) ? car.images : []);
+  return photos.filter((url) => typeof url === 'string' && url.trim()).slice(0, 4);
+}
+
+function validateModelPhotoUrl(value) {
+  if (typeof value !== 'string' || !value.trim()) return false;
+  const url = value.trim();
+  if (/^data:image\/(?:jpeg|png|webp);base64,[a-z\d+/]+=*$/i.test(url)) return true;
+  try {
+    const parsed = new URL(url);
+    return ['http:', 'https:'].includes(parsed.protocol) && !parsed.username && !parsed.password;
+  } catch {
+    return false;
+  }
+}
+
+async function requestMeshy(endpoint, options = {}) {
+  const response = await fetch(`${MESHY_API_URL}${endpoint}`, {
+    ...options,
+    headers: {
+      Authorization: `Bearer ${MODEL3D_API_KEY}`,
+      ...(options.headers || {}),
+    },
+    signal: AbortSignal.timeout(30000),
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = typeof body.message === 'string' ? body.message : '3D provider request failed';
+    throw createHttpError(502, message);
+  }
+  return body;
+}
+
+async function saveGeneratedModel(taskId, modelUrl) {
+  let parsedModelUrl;
+  try {
+    parsedModelUrl = new URL(modelUrl);
+  } catch {
+    throw createHttpError(502, 'The 3D provider returned an invalid model URL');
+  }
+  if (
+    parsedModelUrl.protocol !== 'https:'
+    || (!parsedModelUrl.hostname.endsWith('.assets.meshy.ai') && parsedModelUrl.hostname !== 'assets.meshy.ai')
+  ) {
+    throw createHttpError(502, 'The 3D provider returned an untrusted model URL');
+  }
+
+  const response = await fetch(parsedModelUrl, { signal: AbortSignal.timeout(60000) });
+  if (!response.ok) throw createHttpError(502, 'Could not download the generated GLB model');
+
+  const contentLength = Number(response.headers.get('content-length'));
+  if (Number.isFinite(contentLength) && contentLength > MAX_MODEL_SIZE_MB * 1024 * 1024) {
+    throw createHttpError(502, `Generated model exceeds ${MAX_MODEL_SIZE_MB} MB`);
+  }
+
+  const model = Buffer.from(await response.arrayBuffer());
+  if (!model.length || model.length > MAX_MODEL_SIZE_MB * 1024 * 1024) {
+    throw createHttpError(502, `Generated model is empty or exceeds ${MAX_MODEL_SIZE_MB} MB`);
+  }
+
+  const filename = `${taskId}.glb`;
+  const temporaryFile = path.join(MODEL3D_DIR, `${filename}.tmp`);
+  await writeFile(temporaryFile, model);
+  await rename(temporaryFile, path.join(MODEL3D_DIR, filename));
+  return `/uploads/models/${filename}`;
 }
 
 app.use(cors({
@@ -284,34 +360,141 @@ app.post('/api/upload', upload.single('file'), (request, response, next) => {
 
 app.post('/api/3d/generate', async (request, response, next) => {
   try {
-    const { carId, imageUrls } = request.body || {};
-    if (!Array.isArray(imageUrls) || imageUrls.length < 1 || imageUrls.length > 4 || imageUrls.some((url) => typeof url !== 'string' || !/^(https?:\/\/|data:image\/(jpeg|png|webp);base64,)/i.test(url))) {
-      throw createHttpError(400, 'Provide 1 to 4 valid image URLs or raster image data URLs');
+    const carId = request.body?.carId === undefined ? '' : String(request.body.carId).trim();
+    const providedPhotos = request.body?.photos ?? request.body?.images;
+    if (providedPhotos !== undefined && !Array.isArray(providedPhotos)) {
+      throw createHttpError(400, 'Photos must be an array of one to four image URLs');
     }
-    const apiKey = process.env.MODEL3D_API_KEY;
-    if (!apiKey) return response.status(202).json({ status: 'demo', carId: carId || null, model3dUrl: null, message: 'Set MODEL3D_API_KEY in backend/.env to generate a GLB model.', imageCount: imageUrls.length });
-    const result = await fetch('https://api.meshy.ai/openapi/v1/multi-image-to-3d', {
+    if (!carId && !providedPhotos) {
+      throw createHttpError(400, 'Provide a carId or one to four photos');
+    }
+
+    let car = null;
+    if (carId) {
+      const database = await readDatabase();
+      car = database.cars.find((item) => String(item.id) === carId);
+      if (!car) throw createHttpError(404, 'Car not found');
+    }
+
+    if (!MODEL3D_API_KEY) {
+      response.status(503).json({
+        status: 'demo',
+        code: 'MODEL3D_API_KEY_MISSING',
+        message: '3D generation is unavailable until MODEL3D_API_KEY is configured. The existing photo viewer remains available.',
+        model3dUrl: null,
+      });
+      return;
+    }
+
+    const photos = providedPhotos ?? getCarPhotoUrls(car);
+    if (photos.length < 1 || photos.length > 4 || photos.some((photo) => !validateModelPhotoUrl(photo))) {
+      throw createHttpError(400, 'Provide one to four public HTTP(S) image URLs or JPEG/PNG/WebP base64 data URLs');
+    }
+
+    const task = await requestMeshy('/multi-image-to-3d', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image_urls: imageUrls, target_formats: ['glb'] }),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        image_urls: photos.map((photo) => photo.trim()),
+        ai_model: 'meshy-7.1',
+        should_texture: true,
+        texture_model: 'meshy-7',
+        target_formats: ['glb'],
+      }),
     });
-    const payload = await result.json();
-    if (!result.ok) throw createHttpError(502, '3D provider rejected the generation request');
-    response.status(202).json({ status: 'processing', provider: 'meshy', carId: carId || null, taskId: payload.id });
-  } catch (error) { next(error); }
+    const taskId = String(task.id || task.result || '');
+    if (!/^[a-z\d-]{1,100}$/i.test(taskId)) {
+      throw createHttpError(502, '3D provider returned an invalid task ID');
+    }
+
+    if (carId) {
+      await updateDatabase((database) => {
+        const target = database.cars.find((item) => String(item.id) === carId);
+        if (!target) throw createHttpError(404, 'Car not found');
+        target.model3dTaskId = taskId;
+        target.model3dStatus = 'processing';
+        return target;
+      });
+    }
+
+    response.status(202).json({
+      status: 'processing',
+      taskId,
+      statusUrl: `/api/3d/tasks/${encodeURIComponent(taskId)}`,
+      retryAfter: 10,
+      message: 'The 3D model is being generated.',
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.get('/api/3d/tasks/:taskId', async (request, response, next) => {
   try {
-    const apiKey = process.env.MODEL3D_API_KEY;
-    if (!apiKey) throw createHttpError(503, 'Set MODEL3D_API_KEY in backend/.env to check generation status');
     const taskId = String(request.params.taskId || '');
-    if (!/^[\w-]{1,100}$/.test(taskId)) throw createHttpError(400, 'Invalid model task id');
-    const result = await fetch(`https://api.meshy.ai/openapi/v1/multi-image-to-3d/${encodeURIComponent(taskId)}`, { headers: { Authorization: `Bearer ${apiKey}` } });
-    const payload = await result.json();
-    if (!result.ok) throw createHttpError(502, 'Could not read model generation status');
-    response.json({ status: payload.status, model3dUrl: payload.model_urls?.glb || null, progress: payload.progress ?? 0 });
-  } catch (error) { next(error); }
+    if (!/^[a-z\d-]{1,100}$/i.test(taskId)) throw createHttpError(400, 'Invalid 3D task ID');
+    if (!MODEL3D_API_KEY) {
+      response.status(503).json({
+        status: 'demo',
+        code: 'MODEL3D_API_KEY_MISSING',
+        message: 'Configure MODEL3D_API_KEY to check generation tasks.',
+      });
+      return;
+    }
+
+    const task = await requestMeshy(`/tasks/${encodeURIComponent(taskId)}`);
+    const providerStatus = String(task.status || '').toUpperCase();
+    if (providerStatus === 'SUCCEEDED') {
+      const providerModelUrl = task.output?.model_urls?.glb;
+      if (!providerModelUrl) throw createHttpError(502, 'The 3D provider completed the task without a GLB file');
+
+      const model3dUrl = await saveGeneratedModel(taskId, providerModelUrl);
+      const database = await readDatabase();
+      const car = database.cars.find((item) => item.model3dTaskId === taskId);
+      if (car) {
+        await updateDatabase((current) => {
+          const target = current.cars.find((item) => item.model3dTaskId === taskId);
+          if (target) {
+            target.model3dUrl = model3dUrl;
+            target.model3dStatus = 'ready';
+            delete target.model3dTaskId;
+          }
+          return target;
+        });
+      }
+      response.json({ status: 'succeeded', taskId, model3dUrl, progress: 100 });
+      return;
+    }
+
+    if (['FAILED', 'CANCELED', 'CANCELLED'].includes(providerStatus)) {
+      const database = await readDatabase();
+      if (database.cars.some((item) => item.model3dTaskId === taskId)) {
+        await updateDatabase((current) => {
+          const target = current.cars.find((item) => item.model3dTaskId === taskId);
+          if (target) {
+            target.model3dStatus = 'failed';
+            delete target.model3dTaskId;
+          }
+          return target;
+        });
+      }
+      response.json({
+        status: 'failed',
+        taskId,
+        message: '3D generation did not finish. You can continue using the photo viewer.',
+      });
+      return;
+    }
+
+    response.json({
+      status: 'processing',
+      taskId,
+      progress: Number(task.progress) || 0,
+      retryAfter: 10,
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.use((_request, _response, next) => next(createHttpError(404, 'Route not found')));
@@ -326,6 +509,7 @@ app.use((error, _request, response, _next) => {
 export async function startServer() {
   await mkdir(path.dirname(DB_FILE), { recursive: true });
   await mkdir(UPLOAD_DIR, { recursive: true });
+  await mkdir(MODEL3D_DIR, { recursive: true });
   try {
     await readFile(DB_FILE, 'utf8');
   } catch (error) {

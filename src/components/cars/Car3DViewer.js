@@ -54,6 +54,9 @@ function getAngleImages(car) {
 export function Car3DViewer(car, title = 'Автомобиль') {
   const angleImages = getAngleImages(car);
   const firstImage = angleImages[0] || { label: 'Фото автомобиля', url: CAR_PLACEHOLDER };
+  const model3dUrl = sanitizeUrl(String(car?.model3dUrl || ''), '', {
+    allowedProtocols: ['http:', 'https:'],
+  });
   const thumbnails = angleImages.map((image, index) => `
     <button
       type="button"
@@ -107,7 +110,9 @@ export function Car3DViewer(car, title = 'Автомобиль') {
         <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-sm font-semibold">Цвет кузова</h3>
-            <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="Выбор цвета кузова">${colors}</div>
+            ${model3dUrl
+              ? '<p class="mt-2 text-sm text-base-content/65">Цвет задан в загруженной 3D-модели.</p>'
+              : `<div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="Выбор цвета кузова">${colors}</div>`}
           </div>
           <p class="text-xs text-base-content/60">Поворачивайте модель мышью или пальцем</p>
         </div>
@@ -178,17 +183,46 @@ function createCarModel(THREE, scene) {
   return { body, bodyMaterial, materials: [...materials], geometries: [...geometries] };
 }
 
-async function mountThreeScene(canvas, root, modelUrl = '') {
+function normalizeExternalModel(THREE, gltfScene) {
+  const body = gltfScene;
+  const originalBounds = new THREE.Box3().setFromObject(body);
+  const originalSize = originalBounds.getSize(new THREE.Vector3());
+  const longestSide = Math.max(originalSize.x, originalSize.y, originalSize.z);
+  if (!Number.isFinite(longestSide) || longestSide <= 0) {
+    throw new Error('GLB model has no visible geometry');
+  }
+
+  body.scale.multiplyScalar(4.15 / longestSide);
+  const bounds = new THREE.Box3().setFromObject(body);
+  const center = bounds.getCenter(new THREE.Vector3());
+  body.position.x -= center.x;
+  body.position.z -= center.z;
+  body.position.y -= bounds.min.y;
+
+  const materials = new Set();
+  const geometries = new Set();
+  body.traverse((object) => {
+    if (!object.isMesh) return;
+    geometries.add(object.geometry);
+    if (Array.isArray(object.material)) object.material.forEach((material) => materials.add(material));
+    else if (object.material) materials.add(object.material);
+  });
+
+  return { body, bodyMaterial: null, materials: [...materials], geometries: [...geometries] };
+}
+
+async function mountThreeScene(canvas, root, car) {
+  const model3dUrl = sanitizeUrl(String(car?.model3dUrl || ''), '', {
+    allowedProtocols: ['http:', 'https:'],
+  });
   let THREE;
   let OrbitControls;
   let renderer;
-  let GLTFLoader;
   try {
     [THREE, { OrbitControls }] = await Promise.all([
       import('three'),
       import('three/addons/controls/OrbitControls.js'),
-      modelUrl ? import('three/addons/loaders/GLTFLoader.js') : Promise.resolve({}),
-    ]).then(([three, controls, loader]) => { GLTFLoader = loader.GLTFLoader; return [three, controls]; });
+    ]);
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
   } catch {
     root.querySelector('[data-car-3d-error]')?.classList.remove('hidden');
@@ -218,15 +252,24 @@ async function mountThreeScene(canvas, root, modelUrl = '') {
   scene.add(floor);
 
   let model;
-  if (modelUrl && GLTFLoader) {
-    try {
-      const gltf = await new GLTFLoader().loadAsync(modelUrl);
-      scene.add(gltf.scene);
-      const geometries = []; const materials = [];
-      gltf.scene.traverse((item) => { if (item.isMesh) { geometries.push(item.geometry); (Array.isArray(item.material) ? item.material : [item.material]).forEach((material) => materials.push(material)); } });
-      model = { bodyMaterial: { color: { set() {} } }, geometries, materials };
-    } catch { model = createCarModel(THREE, scene); }
-  } else model = createCarModel(THREE, scene);
+  try {
+    if (model3dUrl) {
+      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+      const gltf = await new GLTFLoader().loadAsync(model3dUrl);
+      model = normalizeExternalModel(THREE, gltf.scene);
+      scene.add(model.body);
+    } else {
+      model = createCarModel(THREE, scene);
+    }
+  } catch {
+    root.querySelector('[data-car-3d-error]')?.classList.remove('hidden');
+    canvas.classList.add('hidden');
+    floor.geometry.dispose();
+    floor.material.dispose();
+    renderer.dispose();
+    return { setColor: () => {}, setView: () => {}, destroy: () => {} };
+  }
+
   const controls = new OrbitControls(camera, canvas);
   controls.target.set(0, 0.78, 0);
   controls.enableDamping = true;
@@ -270,7 +313,7 @@ async function mountThreeScene(canvas, root, modelUrl = '') {
 
   return {
     setColor(color) {
-      model.bodyMaterial.color.set(color);
+      model.bodyMaterial?.color.set(color);
     },
     setView(view) {
       const position = CAMERA_VIEWS[view];
@@ -327,8 +370,7 @@ export function initCar3DViewer(container, car) {
       });
       if (selected === '3d' && canvas && !threeScene) {
         if (!sceneLoadPromise) {
-          const modelUrl = sanitizeUrl(String(car?.model3dUrl || ''), '', { allowedProtocols: ['http:', 'https:'] });
-          sceneLoadPromise = mountThreeScene(canvas, root, modelUrl)
+          sceneLoadPromise = mountThreeScene(canvas, root, car)
             .then((scene) => {
               if (isDisposed) scene.destroy();
               else threeScene = scene;

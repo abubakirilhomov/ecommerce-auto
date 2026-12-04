@@ -82,6 +82,17 @@ export const carsService = {
       method: 'DELETE',
     });
   },
+
+  generate3D({ carId, photos } = {}) {
+    return apiRequest('/api/3d/generate', {
+      method: 'POST',
+      body: JSON.stringify({ ...(carId ? { carId } : {}), ...(photos ? { photos } : {}) }),
+    });
+  },
+
+  get3DGenerationStatus(taskId) {
+    return apiRequest(`/api/3d/tasks/${encodeURIComponent(taskId)}`);
+  },
 };
 const API_URL = import.meta.env?.VITE_API_URL || 'http://localhost:3001';
 
