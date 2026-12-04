@@ -21,6 +21,19 @@
 
 ## 🏆 Выполненные задачи
 
+### [T-122] Генерация GLB через Meshy и загрузка модели в viewer
+- **Исполнитель**: Амирхон
+- **Ветка**: `feat/amirkhon-3d-glb-api`
+- **Дата**: 2026-12-04
+- **Что сделано**:
+  - В `backend/server.js` добавлены `POST /api/3d/generate` и `GET /api/3d/tasks/:taskId`: создание асинхронной задачи Meshy API v2 по `carId` или 1–4 публичным фото, получение статуса и сохранение готового GLB в `/uploads/models/` с привязкой к автомобилю.
+  - Добавлены настройки `MODEL3D_API_KEY` и лимит размера GLB в `backend/.env.example`; без ключа API возвращает понятный demo-статус, а просмотр фото остаётся доступен.
+  - В `carsService.js` добавлены методы генерации/проверки статуса; `Car3DViewer.js` подгружает `model3dUrl` через `GLTFLoader`, сохраняя прежний 3D-превью и фоторакурсы fallback-сценарием.
+- **Как проверено**:
+  - `npm run build`, `node --check backend/server.js` и `git diff --check` выполнены успешно.
+  - На отдельной копии базы проверен ответ endpoint без `MODEL3D_API_KEY`: `503` с `MODEL3D_API_KEY_MISSING` и сохранением photo-viewer fallback.
+  - Генерацию у Meshy не запускал: для неё нужен личный `MODEL3D_API_KEY` и расход кредитов аккаунта.
+
 ### [T-121] Express-бэкенд и загрузка фотографий
 - **Исполнитель**: Амирхон
 - **Ветка**: `feat/amirkhon-express-backend`

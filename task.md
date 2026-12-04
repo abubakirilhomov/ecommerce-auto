@@ -46,7 +46,7 @@
   - *Ветка*: `feat/amirkhon-3d-viewer` | *Файлы*: `src/components/cars/Car3DViewer.js`, `src/pages/CarDetailsPage.js`
 - [x] **T-121**: Собственный **Node.js + Express** бэкенд в `backend/` (`backend/package.json`, `backend/server.js`, `express`, `cors`, `multer`) на порту `3001`: совместимые эндпоинты `/cars`, `/dealers`, `/orders`, `/users` (чтение/запись `server/db.json`) + реальная загрузка фото `POST /api/upload` через `multer` в `backend/uploads/` с раздачей статики `/uploads/...` + корневой скрипт `npm run backend`.
   - *Ветка*: `feat/amirkhon-express-backend` | *Файлы*: `backend/package.json`, `backend/server.js`, `backend/.env.example`, `package.json`
-- [ ] **T-122**: Генерация настоящей **3D-модели (`.glb`)** на Express + обновление `Car3DViewer.js`: эндпоинт `POST /api/3d/generate` в `backend/server.js` (принимает 1–4 фото / `carId`, вызывает Tripo3D или Meshy.ai API по ключу `MODEL3D_API_KEY` из `.env`, а без ключа — возвращает понятный статус/демо-`.glb`) + поддержка `GLTFLoader` в `src/components/cars/Car3DViewer.js` (если у авто есть `model3dUrl`, грузим `.glb`; иначе — 360° просмотр из 4 фото).
+- [x] **T-122**: Генерация настоящей **3D-модели (`.glb`)** на Express + обновление `Car3DViewer.js`: эндпоинт `POST /api/3d/generate` в `backend/server.js` (принимает 1–4 фото / `carId`, вызывает Tripo3D или Meshy.ai API по ключу `MODEL3D_API_KEY` из `.env`, а без ключа — возвращает понятный статус/демо-`.glb`) + поддержка `GLTFLoader` в `src/components/cars/Car3DViewer.js` (если у авто есть `model3dUrl`, грузим `.glb`; иначе — 360° просмотр из 4 фото).
   - *Ветка*: `feat/amirkhon-3d-glb-api` | *Файлы*: `backend/server.js`, `src/components/cars/Car3DViewer.js`, `src/services/carsService.js`
 
 ---
