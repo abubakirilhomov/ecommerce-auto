@@ -1,5 +1,7 @@
 import { sanitizeImageSrc } from '../utils/sanitize.js';
 
+const API_URL = import.meta.env?.VITE_API_URL || 'http://localhost:3001';
+
 export const MAX_IMAGE_DIMENSION = 900;
 export const DEFAULT_IMAGE_QUALITY = 0.82;
 export const MAX_UPLOAD_FILE_BYTES = 10 * 1024 * 1024; // 10 МБ до сжатия
@@ -218,6 +220,22 @@ export const uploadService = {
     // const formData = new FormData();
     // formData.append('file', file);
     // return fetch(`${API_URL}/api/upload`, { method: 'POST', body: formData }).then((r) => r.json());
+    const check = validateImageFile(file);
+    if (!check.valid) throw new Error(check.error);
+    if (typeof fetch === 'function' && typeof FormData !== 'undefined') {
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+        const response = await fetch(`${API_URL}/api/upload`, { method: 'POST', body: formData });
+        if (response.ok) {
+          const payload = await response.json();
+          const url = sanitizeImageSrc(new URL(payload.url, API_URL).href, '');
+          if (url) return { url, width: 0, height: 0, mimeType: payload.mimeType || file.type };
+        }
+      } catch {
+        // Express is unavailable; fall back to the json-server compatible data URL.
+      }
+    }
     return compressImageToDataUrl(file, options);
   },
 
