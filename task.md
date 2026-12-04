@@ -1,4 +1,4 @@
-# 📋 Доска задач (Task Board) — AutoUz
+﻿# 📋 Доска задач (Task Board) — AutoUz
 
 **Обозначения статусов:**
 - `[ ]` — К выполнению (Todo)
@@ -113,7 +113,7 @@
   - *Ветка*: `feat/mirazim-gsap-home` | *Файлы*: `src/utils/animations.js`, `src/pages/HomePage.js`, `src/app.js`
 - [ ] **T-205**: Панель умных фильтров (`CarFilters.js`): марка, город, тип топлива, максимальная цена, сброс фильтров + интеграция в `CatalogPage.js`.
   - *Ветка*: `feat/mirazim-car-filters` | *Файлы*: `src/components/cars/CarFilters.js`, `src/pages/CatalogPage.js`
-- [ ] **T-206**: Страница сравнения автомобилей (`ComparePage.js` + `CarCompareModal.js`): сравнение до 3 авто из `selectCompareCars()` с подсветкой лучших характеристик, маршрут `'/compare'` в `src/app.js`.
+- [x] **T-206**: Страница сравнения автомобилей (`ComparePage.js` + `CarCompareModal.js`): сравнение до 3 авто из `selectCompareCars()` с подсветкой лучших характеристик, маршрут `'/compare'` в `src/app.js`.
   - *Ветка*: `feat/mirazim-compare-page` | *Файлы*: `src/pages/ComparePage.js`, `src/components/cars/CarCompareModal.js`, `src/app.js`
 
 ---
@@ -128,3 +128,4 @@
   - *Ветка*: `feat/akhmadjon-dealer-cabinet` | *Файлы*: `src/pages/DealerPage.js`, `src/components/dealer/DealerCarForm.js`, `src/app.js`
 - [ ] **T-315**: История и статус заявок клиента («Мои заявки»): при отправке заявки в `CheckoutPage.js` сохранять `id` заказа в `localStorage` (`autouz_my_orders`), а в `FavoritesPage.js` (или отдельной вкладке в `AuthPage.js`) показывать список отправленных клиентом заявок и их актуальный статус (`pending` / `confirmed` / `cancelled`) из `ordersService`.
   - *Ветка*: `feat/akhmadjon-my-orders` | *Файлы*: `src/pages/CheckoutPage.js`, `src/pages/FavoritesPage.js`
+
