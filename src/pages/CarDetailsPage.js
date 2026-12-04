@@ -13,6 +13,7 @@ import { LoanCalculator, initLoanCalculator } from '../components/cars/LoanCalcu
 import { CarVideoSection, initCarVideoSection } from '../components/cars/CarVideoSection.js';
 import { formatMileage, formatUsdPrice, formatUzsPrice } from '../utils/formatters.js';
 import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
+import { showToast } from '../components/ui/Toast.js';
 
 /**
  * Рендерит таблицу технических характеристик автомобиля.
@@ -325,6 +326,8 @@ export async function renderCarDetailsPage(outlet, params = {}) {
 
                 <!-- Вторичные действия: Избранное + Сравнение -->
                 <div class="flex flex-wrap gap-2">
+                  <button type="button" class="btn btn-outline btn-sm" data-action="share-car">Ulashish</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-action="print-car">Chop etish / PDF</button>
                   <button
                     type="button"
                     class="btn flex-1 sm:flex-none ${favorite ? 'btn-error' : 'btn-outline'}"
@@ -390,7 +393,15 @@ export async function renderCarDetailsPage(outlet, params = {}) {
 
     const action = actionEl.dataset.action;
     const id = actionEl.dataset.carId;
-    if (action === 'toggle-favorite') {
+    if (action === 'share-car') {
+      const url = window.location.href;
+      const title = outlet.querySelector('h1')?.textContent?.trim() || document.title;
+      if (navigator.share) navigator.share({ title, url }).catch(() => {});
+      else if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(() => showToast('Havola nusxalandi', 'success')).catch(() => showToast('Havolani nusxalab bo‘lmadi', 'error'));
+      else showToast(url, 'info');
+    } else if (action === 'print-car') {
+      window.print();
+    } else if (action === 'toggle-favorite') {
       compareAlert = '';
       toggleFavorite(id);
     } else if (action === 'compare') {
