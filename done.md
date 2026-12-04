@@ -409,3 +409,10 @@
   - В [index.html](index.html) добавлены PWA meta-теги (`mobile-web-app-capable`, `apple-mobile-web-app-capable`, `apple-mobile-web-app-status-bar-style`, `apple-mobile-web-app-title`) и `<link rel="apple-touch-icon" href="/icons/icon-192.svg" />`.
 - **Как проверено**:
   - Проверено соответствие иконок в `public/icons/`; ожидает локальной проверки `npm.cmd run build` и `npm.cmd run preview` (DevTools → Application → Manifest / Service Workers / Offline).
+
+### [T-315] Completed task
+- **Owner**: Akhmadjon
+- **Branch**: feat/akhmadjon-my-orders
+- **Date**: 2026-12-04
+- **Changes**: Checkout stores created order IDs; Favorites page loads current order status.
+- **Verification**: npm run build passed.
