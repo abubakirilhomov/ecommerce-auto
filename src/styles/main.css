@@ -129,3 +129,11 @@
 .autouz-card-hover:hover {
   transform: translateY(-2px);
 }
+
+/* Keep the direct flex children inside the viewport on small screens. */
+#app,
+#app-header,
+#app-footer {
+  width: 100%;
+  min-width: 0;
+}
