@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "server": "json-server --watch server/db.json --port 3001",
     "backend": "npm --prefix backend run start",
+    "test": "node --test tests/store.test.js tests/security.test.js",
     "test:security": "node --test tests/security.test.js"
   },
   "dependencies": {

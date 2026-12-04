@@ -92,7 +92,7 @@
 - [x] **T-304**: Авторизация и выбор роли (`AuthPage.js` + `authService.js`) + защита маршрута `/dealer`.
 - [x] **T-306**: Аудит XSS всех страниц/компонентов + автотесты `tests/security.test.js` (проверка `sanitize.js` и `validators.js`) + скрипт `npm run test:security` в `package.json`.
   - *Ветка*: `feat/abdulloh-security-tests` | *Файлы*: `tests/security.test.js`, `package.json`
-- [ ] **T-310**: Автотесты ядра `tests/store.test.js` (проверка `selectFilteredCars`, `toggleFavorite`, `toggleCompare` с лимитом 3, `selectMarketStats`) + скрипт `npm run test`.
+- [x] **T-310**: Автотесты ядра `tests/store.test.js` (проверка `selectFilteredCars`, `toggleFavorite`, `toggleCompare` с лимитом 3, `selectMarketStats`) + скрипт `npm run test`.
   - *Ветка*: `feat/abdulloh-store-tests` | *Файлы*: `tests/store.test.js`, `package.json`
 - [ ] **T-311**: Финальная проверка PWA (`manifest.webmanifest`, оффлайн-кэш `vite-plugin-pwa`, meta-теги и иконки).
   - *Ветка*: `feat/abdulloh-pwa-audit` | *Файлы*: `public/manifest.webmanifest`, `vite.config.js`, `index.html`

@@ -368,3 +368,13 @@
   - Браузерный замер DevTools: 60 сочетаний маршрута, ширины и темы; горизонтального переполнения нет.
   - Визуально просмотрены 404 и пустое состояние каталога в обеих темах при 375 px.
   - `npm.cmd run build` (`vite build`) выполнен успешно: 67 модулей, 0 ошибок.
+
+### [T-310] Автотесты ядра (`tests/store.test.js` + `npm run test`)
+- **Исполнитель**: Абдуллох
+- **Ветка**: `feat/abdulloh-store-tests`
+- **Дата**: 2026-12-02
+- **Что сделано**:
+  - Создан набор автотестов [tests/store.test.js](tests/store.test.js) на `node:test` и `node:assert/strict`: проверяет `selectFilteredCars`, `setFilters`, `resetFilters`, `selectFilterOptions`, `toggleFavorite`, `selectFavoriteCars`, `toggleCompare` (включая лимит 3 в `MAX_COMPARE_ITEMS` и замену после удаления), `selectMarketStats`, `selectDealerById`, `selectCarsByDealer`, `getCarWithDealer`, `setTheme`/`toggleTheme` и `store.subscribe`.
+  - В [package.json](package.json) добавлен скрипт `"test": "node --test tests/store.test.js tests/security.test.js"`.
+- **Как проверено**:
+  - Ожидает локального запуска `npm.cmd run test` и `npm.cmd run build`.
