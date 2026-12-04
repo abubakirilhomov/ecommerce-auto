@@ -11,7 +11,7 @@ const BACKEND_DIR = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.join(BACKEND_DIR, '.env') });
 
 const PORT = Number(process.env.PORT) || 3001;
-const HOST = process.env.HOST || '127.0.0.1';
+const HOST = process.env.HOST || '0.0.0.0';
 const DB_FILE = path.resolve(BACKEND_DIR, process.env.DB_FILE || '../server/db.json');
 const UPLOAD_DIR = path.resolve(BACKEND_DIR, process.env.UPLOAD_DIR || './uploads');
 const MODEL3D_DIR = path.join(UPLOAD_DIR, 'models');
