@@ -10,6 +10,7 @@ import {
 import { Car3DViewer, initCar3DViewer } from '../components/cars/Car3DViewer.js';
 import { CarCard, getFuelBadgeClass } from '../components/cars/CarCard.js';
 import { LoanCalculator, initLoanCalculator } from '../components/cars/LoanCalculator.js';
+import { CarVideoSection, initCarVideoSection } from '../components/cars/CarVideoSection.js';
 import { formatMileage, formatUsdPrice, formatUzsPrice } from '../utils/formatters.js';
 import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
 
@@ -213,6 +214,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
   const carId = String(params?.id ?? '');
   let destroyMediaViewer = () => {};
   let destroyLoanCalc = () => {};
+  let destroyVideoSection = () => {};
   let compareAlert = '';
   let currency = 'UZS';
 
@@ -236,6 +238,8 @@ export async function renderCarDetailsPage(outlet, params = {}) {
     destroyMediaViewer = () => {};
     destroyLoanCalc();
     destroyLoanCalc = () => {};
+    destroyVideoSection();
+    destroyVideoSection = () => {};
 
     const state = store.getState();
     const car = (state.cars || []).find((item) => String(item.id) === carId);
@@ -349,6 +353,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
           ${renderSpecsTable(car)}
 
           ${LoanCalculator(car)}
+          ${CarVideoSection(car)}
 
           <!-- ═══ Блок «Похожие автомобили» ═══ -->
           ${similarBlock}
@@ -358,6 +363,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
 
     destroyMediaViewer = initCar3DViewer(outlet, car);
     destroyLoanCalc = initLoanCalculator(outlet);
+    destroyVideoSection = initCarVideoSection(outlet, car);
   }
 
   function handleOutletClick(event) {
@@ -403,6 +409,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
       unsubscribe();
       destroyMediaViewer();
       destroyLoanCalc();
+      destroyVideoSection();
       return;
     }
     renderDetails();
@@ -415,6 +422,7 @@ export async function renderCarDetailsPage(outlet, params = {}) {
     unsubscribe();
     destroyMediaViewer();
     destroyLoanCalc();
+    destroyVideoSection();
   };
 }
 
