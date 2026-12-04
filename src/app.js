@@ -11,6 +11,7 @@ import { renderDealerDetailsPage, renderDealersPage } from './pages/DealersPage.
 import { renderFavoritesPage } from './pages/FavoritesPage.js';
 import { renderCheckoutPage } from './pages/CheckoutPage.js';
 import { renderDealerPage } from './pages/DealerPage.js';
+import { renderHomePage } from './pages/HomePage.js';
 import { escapeHtml } from './utils/sanitize.js';
 import { initInstallPrompt } from './components/ui/InstallPrompt.js';
 import { Loader } from './components/ui/Loader.js';
@@ -297,7 +298,7 @@ function bootstrap() {
   const appOutlet = document.getElementById('app');
   const router = new Router(
     [
-      { path: '/', render: renderStarterHome },
+      { path: '/', render: renderHomePage },
       { path: '/catalog', render: renderCatalogPage },
       { path: '/dealers', render: renderDealersPage },
       { path: '/dealers/:id', render: renderDealerDetailsPage },
