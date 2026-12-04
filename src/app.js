@@ -11,6 +11,7 @@ import { renderDealerDetailsPage, renderDealersPage } from './pages/DealersPage.
 import { renderFavoritesPage } from './pages/FavoritesPage.js';
 import { renderCheckoutPage } from './pages/CheckoutPage.js';
 import { renderDealerPage } from './pages/DealerPage.js';
+import { renderComparePage } from './pages/ComparePage.js';
 import { escapeHtml } from './utils/sanitize.js';
 import { initInstallPrompt } from './components/ui/InstallPrompt.js';
 import { Loader } from './components/ui/Loader.js';
@@ -302,7 +303,7 @@ function bootstrap() {
       { path: '/dealers', render: renderDealersPage },
       { path: '/dealers/:id', render: renderDealerDetailsPage },
       { path: '/cars/:id', render: renderCarDetailsPage },
-      { path: '/compare', render: renderPlaceholderPage('Сравнение авто', 'Раздел в разработке (Миразим)') },
+      { path: '/compare', render: renderComparePage },
       { path: '/favorites', render: renderFavoritesPage },
       { path: '/checkout/:id', render: renderCheckoutPage },
       {
