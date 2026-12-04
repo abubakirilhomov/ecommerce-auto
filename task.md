@@ -17,7 +17,7 @@
 | **👑 Амирхон** | **T-122** (API генерации 3D `.glb` + `GLTFLoader`) | → **T-119** (финальная интеграция и деплой) |
 | **🎬 Ислом** | **T-213** (Поделиться авто + Print/PDF версия) | Полировка медиа-карточки |
 | **🎨 Руфина** | **T-314** (Логотипы дилеров в `DealersPage` + SVG-бейджи брендов) | Финальный визуальный лоск |
-| **🛡 Абдуллох** | **T-313** (гибрид `uploadService` под Express) | Финальный аудит перед деплоем |
+| **🛡 Абдуллох** | — (все задачи выполнены ✅) | Финальный аудит перед деплоем |
 | **🥊 Миразим** | **T-204** (`HomePage.js` + GSAP) | → **T-205** (`CarFilters.js`) → **T-206** (`ComparePage.js` до 3 авто) |
 | **⚽ Ахмаджон** | **T-315** (Мои заявки клиента: статусы брони/теста-драйва) | Тестирование воронки заказов |
 
@@ -102,7 +102,7 @@
   - *Ветка*: `feat/abdulloh-pwa-audit` | *Файлы*: `public/manifest.webmanifest`, `vite.config.js`, `index.html`
 - [x] **T-312**: Безопасная загрузка фото автосалонами: создать `src/services/uploadService.js` (сжатие выбранного файла через `<canvas>` до `900px` JPEG/WebP Data URL, чтобы не перегружать `db.json`, с заделом под замену на `POST /api/upload` в Express) + добавить `sanitizeImageSrc()` в `src/utils/sanitize.js` (разрешает только `http:`, `https:`, `/...` и растровые `data:image/(jpeg|png|webp);base64,...`, блокируя `svg+xml` и `html`).
   - *Ветка*: `feat/abdulloh-image-upload` | *Файлы*: `src/services/uploadService.js`, `src/utils/sanitize.js`
-- [ ] **T-313**: Гибридный `uploadService.js` под Express: добавить отправку файла на `POST /api/upload` через `FormData` (если работает Express-бэкенд) с автоматическим fallback на локальное сжатие `<canvas>` (если запущен `json-server`), плюс проверку MIME-типа и автотест.
+- [x] **T-313**: Гибридный `uploadService.js` под Express: добавить отправку файла на `POST /api/upload` через `FormData` (если работает Express-бэкенд) с автоматическим fallback на локальное сжатие `<canvas>` (если запущен `json-server`), плюс проверку MIME-типа и автотест.
   - *Ветка*: `feat/abdulloh-express-upload` | *Файлы*: `src/services/uploadService.js`, `tests/security.test.js`
 
 ---

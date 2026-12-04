@@ -10,12 +10,36 @@ export const ALLOWED_IMAGE_MIME_TYPES = Object.freeze([
   'image/webp',
 ]);
 
+const DEFAULT_API_URL = import.meta.env?.VITE_API_URL || 'http://localhost:3001';
 const TARGET_OUTPUT_MIME_TYPES = new Set(['image/jpeg', 'image/webp']);
+const ALLOWED_IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 const CAR_ANGLE_KEYS = ['front', 'right', 'back', 'left'];
+const FALLBACK_HTTP_STATUSES = new Set([404, 405, 501]);
+
+function getApiBaseUrl(apiUrl) {
+  return String(apiUrl || DEFAULT_API_URL).trim().replace(/\/+$/, '');
+}
+
+function resolveUploadedImageUrl(rawUrl, apiBaseUrl) {
+  const cleaned = String(rawUrl || '').trim();
+  if (!cleaned) return '';
+
+  const candidate =
+    cleaned.startsWith('/') && !cleaned.startsWith('//') && apiBaseUrl
+      ? `${apiBaseUrl}${cleaned}`
+      : cleaned;
+
+  return sanitizeImageSrc(candidate, '');
+}
+
+function getFileExtension(fileName) {
+  const match = String(fileName || '').trim().toLowerCase().match(/(\.[a-z0-9]+)$/);
+  return match ? match[1] : '';
+}
 
 /**
  * Проверяет выбранный файл изображения перед обработкой на клиенте.
- * Блокирует SVG, HTML и слишком большие файлы.
+ * Блокирует SVG, HTML, неподдерживаемые расширения и слишком большие файлы.
  * @param {*} file
  * @param {Object} [options]
  * @param {number} [options.maxBytes=MAX_UPLOAD_FILE_BYTES]
@@ -31,6 +55,14 @@ export function validateImageFile(file, { maxBytes = MAX_UPLOAD_FILE_BYTES } = {
     return {
       valid: false,
       error: 'Разрешены только растровые фото JPG, PNG или WebP',
+    };
+  }
+
+  const extension = getFileExtension(file.name);
+  if (extension && !ALLOWED_IMAGE_EXTENSIONS.has(extension)) {
+    return {
+      valid: false,
+      error: 'Разрешены только файлы с расширением .jpg, .jpeg, .png или .webp',
     };
   }
 
@@ -198,26 +230,89 @@ export async function compressImageToDataUrl(
     width,
     height,
     mimeType: actualMime,
+    source: 'canvas',
+  };
+}
+
+async function uploadPhotoToExpress(file, options = {}) {
+  if (options.useExpress === false || typeof fetch !== 'function' || typeof FormData === 'undefined') {
+    return null;
+  }
+
+  const baseUrl = getApiBaseUrl(options.apiUrl);
+  const formData = new FormData();
+  formData.append('file', file);
+
+  let response;
+  try {
+    response = await fetch(`${baseUrl}/api/upload`, {
+      method: 'POST',
+      body: formData,
+    });
+  } catch {
+    // Сетевой сбой / Express не запущен — переключаемся на локальное сжатие через canvas
+    return null;
+  }
+
+  if (FALLBACK_HTTP_STATUSES.has(response.status)) {
+    // json-server отвечает 404/405/501 на /api/upload — используем локальный fallback
+    return null;
+  }
+
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = null;
+  }
+
+  if (!response.ok) {
+    const serverMessage = payload?.error || payload?.message || `Ошибка загрузки фото (${response.status})`;
+    throw new Error(serverMessage);
+  }
+
+  const serverMime = String(payload?.mimeType || '').trim().toLowerCase();
+  if (serverMime && !ALLOWED_IMAGE_MIME_TYPES.includes(serverMime)) {
+    throw new Error('Сервер вернул неподдерживаемый MIME-тип изображения');
+  }
+
+  const safeUrl = resolveUploadedImageUrl(payload?.url, baseUrl);
+  if (!safeUrl) {
+    throw new Error('Сервер вернул небезопасный адрес изображения');
+  }
+
+  return {
+    url: safeUrl,
+    width: Number(payload?.width) || 0,
+    height: Number(payload?.height) || 0,
+    mimeType: serverMime || String(file.type || '').trim().toLowerCase(),
+    source: 'express',
   };
 }
 
 /**
  * Сервис безопасной загрузки фото автомобилей автосалонами.
- * Сейчас сжимает файлы в Data URL для `json-server`, а при переходе на Node.js + Express
- * внутреннюю реализацию `uploadCarPhoto` достаточно заменить на `POST /api/upload` (`FormData`).
+ * В гибридном режиме отправляет фото на Express (`POST /api/upload` через `FormData`),
+ * а если Express недоступен или запущен `json-server` — автоматически сжимает через `<canvas>`.
  */
 export const uploadService = {
   /**
    * Подготавливает фото автомобиля к сохранению в каталоге.
    * @param {File|Blob} file
    * @param {Object} [options]
-   * @returns {Promise<{ url: string, width: number, height: number, mimeType: string }>}
+   * @returns {Promise<{ url: string, width: number, height: number, mimeType: string, source: 'express'|'canvas' }>}
    */
   async uploadCarPhoto(file, options = {}) {
-    // Задел под будущий бэкенд Express:
-    // const formData = new FormData();
-    // formData.append('file', file);
-    // return fetch(`${API_URL}/api/upload`, { method: 'POST', body: formData }).then((r) => r.json());
+    const check = validateImageFile(file, options);
+    if (!check.valid) {
+      throw new Error(check.error);
+    }
+
+    const expressResult = await uploadPhotoToExpress(file, options);
+    if (expressResult) {
+      return expressResult;
+    }
+
     return compressImageToDataUrl(file, options);
   },
 

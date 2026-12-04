@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { escapeHtml, sanitizeImageSrc, sanitizeText, sanitizeUrl } from '../src/utils/sanitize.js';
 import {
   calculateResizedDimensions,
+  uploadService,
   validateImageFile,
 } from '../src/services/uploadService.js';
 import {
@@ -148,8 +149,11 @@ describe('uploadService.js — проверка фото и расчёт раз�
     assert.equal(validateImageFile({ type: 'image/png', size: 2048 }).valid, true);
     assert.equal(validateImageFile({ type: 'image/webp', size: 4096 }).valid, true);
 
+    assert.equal(validateImageFile({ type: 'image/jpeg', size: 1024, name: 'car.jpg' }).valid, true);
+
     assert.equal(validateImageFile(null).valid, false);
     assert.equal(validateImageFile({ type: 'image/svg+xml', size: 512 }).valid, false);
+    assert.equal(validateImageFile({ type: 'image/jpeg', size: 512, name: 'evil.svg' }).valid, false);
     assert.equal(validateImageFile({ type: 'text/html', size: 512 }).valid, false);
     assert.equal(validateImageFile({ type: 'image/jpeg', size: 0 }).valid, false);
     assert.equal(validateImageFile({ type: 'image/jpeg', size: 15 * 1024 * 1024 }).valid, false);
@@ -159,6 +163,135 @@ describe('uploadService.js — проверка фото и расчёт раз�
     assert.deepEqual(calculateResizedDimensions(800, 600, 900), { width: 800, height: 600 });
     assert.deepEqual(calculateResizedDimensions(1800, 1200, 900), { width: 900, height: 600 });
     assert.deepEqual(calculateResizedDimensions(1200, 1800, 900), { width: 600, height: 900 });
+  });
+
+  it('uploadCarPhoto отправляет FormData на POST /api/upload при работающем Express', async () => {
+    const originalFetch = globalThis.fetch;
+    let capturedUrl = '';
+    let capturedInit = null;
+
+    globalThis.fetch = async (url, init) => {
+      capturedUrl = url;
+      capturedInit = init;
+      return new Response(
+        JSON.stringify({ url: '/uploads/test-car.webp', mimeType: 'image/webp' }),
+        { status: 201, headers: { 'Content-Type': 'application/json' } }
+      );
+    };
+
+    try {
+      const file = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/webp' });
+      const result = await uploadService.uploadCarPhoto(file, { apiUrl: 'http://localhost:3001' });
+
+      assert.equal(capturedUrl, 'http://localhost:3001/api/upload');
+      assert.equal(capturedInit.method, 'POST');
+      assert.ok(capturedInit.body instanceof FormData);
+      assert.ok(capturedInit.body.get('file'));
+      assert.equal(result.url, 'http://localhost:3001/uploads/test-car.webp');
+      assert.equal(result.mimeType, 'image/webp');
+      assert.equal(result.source, 'express');
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it('uploadCarPhoto блокирует недопустимый MIME-тип и опасный ответ сервера', async () => {
+    const originalFetch = globalThis.fetch;
+    let fetchCalled = false;
+
+    globalThis.fetch = async () => {
+      fetchCalled = true;
+      return new Response(JSON.stringify({ url: 'javascript:alert(1)', mimeType: 'image/png' }), {
+        status: 201,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    };
+
+    try {
+      const svgBlob = new Blob(['<svg></svg>'], { type: 'image/svg+xml' });
+      await assert.rejects(() => uploadService.uploadCarPhoto(svgBlob), /JPG, PNG или WebP/);
+      assert.equal(fetchCalled, false);
+
+      const pngBlob = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' });
+      await assert.rejects(() => uploadService.uploadCarPhoto(pngBlob), /небезопасный адрес/);
+
+      globalThis.fetch = async () =>
+        new Response(JSON.stringify({ url: '/uploads/bad.svg', mimeType: 'image/svg+xml' }), {
+          status: 201,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      await assert.rejects(() => uploadService.uploadCarPhoto(pngBlob), /MIME-тип/);
+
+      globalThis.fetch = async () =>
+        new Response(JSON.stringify({ error: 'Only JPEG, PNG and WebP images are allowed' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      await assert.rejects(() => uploadService.uploadCarPhoto(pngBlob), /Only JPEG, PNG and WebP/);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it('uploadCarPhoto использует fallback на <canvas>, если json-server вернул 404 или Express недоступен', async () => {
+    const originalFetch = globalThis.fetch;
+    const originalDocument = globalThis.document;
+    const originalImage = globalThis.Image;
+
+    class MockImage {
+      constructor() {
+        this.naturalWidth = 1800;
+        this.naturalHeight = 1200;
+      }
+      set src(value) {
+        this._src = value;
+        queueMicrotask(() => this.onload?.());
+      }
+    }
+
+    const mockDocument = {
+      createElement(tag) {
+        assert.equal(tag, 'canvas');
+        return {
+          width: 0,
+          height: 0,
+          getContext: () => ({
+            fillStyle: '',
+            fillRect() {},
+            drawImage() {},
+          }),
+          toDataURL: (mime) =>
+            mime === 'image/webp'
+              ? 'data:image/webp;base64,UklGRh4AAABXRUJQ'
+              : 'data:image/jpeg;base64,/9j/4AAQSkZJRg==',
+        };
+      },
+    };
+
+    globalThis.Image = MockImage;
+    globalThis.document = mockDocument;
+
+    try {
+      const jpgBlob = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' });
+
+      globalThis.fetch = async () => new Response('{}', { status: 404 });
+      const from404 = await uploadService.uploadCarPhoto(jpgBlob);
+      assert.equal(from404.source, 'canvas');
+      assert.equal(from404.width, 900);
+      assert.equal(from404.height, 600);
+      assert.equal(from404.url, 'data:image/webp;base64,UklGRh4AAABXRUJQ');
+
+      globalThis.fetch = async () => {
+        throw new TypeError('Failed to fetch');
+      };
+      const fromNetworkError = await uploadService.uploadCarPhoto(jpgBlob);
+      assert.equal(fromNetworkError.source, 'canvas');
+      assert.equal(fromNetworkError.url, 'data:image/webp;base64,UklGRh4AAABXRUJQ');
+    } finally {
+      globalThis.fetch = originalFetch;
+      globalThis.document = originalDocument;
+      globalThis.Image = originalImage;
+    }
   });
 });
 

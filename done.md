@@ -21,6 +21,17 @@
 
 ## 🏆 Выполненные задачи
 
+### [T-313] Гибридная загрузка фото под Express (`uploadService.js`)
+- **Исполнитель**: Абдуллох
+- **Ветка**: `feat/abdulloh-express-upload`
+- **Дата**: 2026-12-04
+- **Что сделано**:
+  - В [src/services/uploadService.js](src/services/uploadService.js) добавлена гибридная загрузка `uploadPhotoToExpress()`: перед отправкой файл проверяется через `validateImageFile()` (MIME-тип `image/jpeg` / `image/png` / `image/webp`, расширение файла и размер до 10 МБ), затем отправляется на `POST /api/upload` через `FormData` с проверкой `mimeType` и URL ответа через `sanitizeImageSrc()`.
+  - При ответе `404`/`405`/`501` (режим `json-server`) или недоступности Express-сервера `uploadCarPhoto()` автоматически переключается на локальное сжатие `<canvas>` (`compressImageToDataUrl()`).
+  - В [tests/security.test.js](tests/security.test.js) добавлены автотесты с моком `fetch` для сценариев успешной загрузки на Express, блокировки опасного MIME/URL, серверной ошибки `400` и fallback на `<canvas>` при `404` и сетевом сбое.
+- **Как проверено**:
+  - Ожидает локального запуска `npm.cmd run test` и `npm.cmd run build` в Git Bash перед отправкой PR.
+
 ### [T-121] Express-бэкенд и загрузка фотографий
 - **Исполнитель**: Амирхон
 - **Ветка**: `feat/amirkhon-express-backend`
