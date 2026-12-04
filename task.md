@@ -15,11 +15,11 @@
 | Ученик | Следующая задача | Дальше в цепочке до финала |
 | :--- | :--- | :--- |
 | **👑 Амирхон** | **T-122** (API генерации 3D `.glb` + `GLTFLoader`) | → **T-119** (финальная интеграция и деплой) |
-| **🎬 Ислом** | ✅ Все задачи (`T-201`–`T-212`) выполнены! | Помощь с деплоем / тестированием |
-| **🎨 Руфина** | ✅ Все задачи (`T-105`–`T-309`) выполнены! | Помощь с финальной проверкой UI |
+| **🎬 Ислом** | **T-213** (Поделиться авто + Print/PDF версия) | Полировка медиа-карточки |
+| **🎨 Руфина** | **T-314** (Логотипы дилеров в `DealersPage` + SVG-бейджи брендов) | Финальный визуальный лоск |
 | **🛡 Абдуллох** | **T-313** (гибрид `uploadService` под Express) | Финальный аудит перед деплоем |
 | **🥊 Миразим** | **T-204** (`HomePage.js` + GSAP) | → **T-205** (`CarFilters.js`) → **T-206** (`ComparePage.js` до 3 авто) |
-| **⚽ Ахмаджон** | ✅ Все задачи (`T-301`–`T-303`) выполнены! | Тестирование воронки заказов и кабинета дилера |
+| **⚽ Ахмаджон** | **T-315** (Мои заявки клиента: статусы брони/теста-драйва) | Тестирование воронки заказов |
 
 ---
 
@@ -67,6 +67,8 @@
   - *Ветка*: `feat/islom-loan-calculator` | *Файлы*: `src/components/cars/LoanCalculator.js`, `src/pages/CarDetailsPage.js`
 - [x] **T-212**: Гибридный блок видео-обзоров (`src/components/cars/CarVideoSection.js`): если у авто в `db.json` есть `videoReviews` (ссылки от автосалона на Instagram Reels / YouTube Shorts / TikTok) — рендерить embed/карточку с модальным плеером (`Modal.js`, `sanitizeUrl`), а если ссылок нет — показывать кнопки мгновенного поиска по модели (`brand + model`) в Instagram, TikTok и YouTube Shorts + подключение в `CarDetailsPage.js`.
   - *Ветка*: `feat/islom-video-reviews` | *Файлы*: `src/components/cars/CarVideoSection.js`, `src/pages/CarDetailsPage.js`
+- [ ] **T-213**: Кнопка «Поделиться» (`navigator.share` / `navigator.clipboard` + `'toast:show'`) и «Распечатать / PDF» (`window.print()` + `@media print` стили в `main.css`) на странице `src/pages/CarDetailsPage.js`.
+  - *Ветка*: `feat/islom-car-share-print` | *Файлы*: `src/pages/CarDetailsPage.js`, `src/styles/main.css`
 
 ---
 
@@ -82,6 +84,8 @@
   - *Ветка*: `feat/rufina-empty-illustrations` | *Файлы*: `public/images/*`, `src/app.js`, `src/pages/CatalogPage.js`
 - [x] **T-309**: Финальный UI-аудит всех страниц (`light` и `dark` темы, экраны `375px`, `768px`, `1280px`, единые отступы и контрастность).
   - *Ветка*: `feat/rufina-final-ui-audit` | *Файлы*: `src/styles/main.css`, `src/pages/*`
+- [ ] **T-314**: Подключить SVG-логотипы автосалонов (`public/images/dealers/dealer-1..3.svg`) в карточки дилеров в `src/pages/DealersPage.js` (с fallback на `/icons/logo-autouz.svg`) + создать стильные SVG-бейджи популярных марок авто (`Chevrolet`, `BYD`, `Kia`, `Hyundai`, `Chery`, `Jetour`, `Li Auto`) в `public/images/brands/`.
+  - *Ветка*: `feat/rufina-dealer-badges-theme` | *Файлы*: `src/pages/DealersPage.js`, `public/images/brands/*`
 
 ---
 
@@ -122,3 +126,5 @@
   - *Ветка*: `feat/akhmadjon-checkout` | *Файлы*: `src/pages/CheckoutPage.js`, `src/app.js`
 - [x] **T-303**: Кабинет автосалона (`DealerPage.js` + `DealerCarForm.js`): добавление/редактирование/удаление своих авто (`carsService`), **4 слота загрузки фото с 4-х сторон (`front`, `right`, `back`, `left`) через `uploadService.js`**, **поле для ссылок на видеообзоры (`videoReviews`: Instagram Reels / YouTube / TikTok)** и управление статусами входящих заявок (`ordersService`), маршрут `'/dealer'` в `src/app.js`.
   - *Ветка*: `feat/akhmadjon-dealer-cabinet` | *Файлы*: `src/pages/DealerPage.js`, `src/components/dealer/DealerCarForm.js`, `src/app.js`
+- [ ] **T-315**: История и статус заявок клиента («Мои заявки»): при отправке заявки в `CheckoutPage.js` сохранять `id` заказа в `localStorage` (`autouz_my_orders`), а в `FavoritesPage.js` (или отдельной вкладке в `AuthPage.js`) показывать список отправленных клиентом заявок и их актуальный статус (`pending` / `confirmed` / `cancelled`) из `ordersService`.
+  - *Ветка*: `feat/akhmadjon-my-orders` | *Файлы*: `src/pages/CheckoutPage.js`, `src/pages/FavoritesPage.js`
