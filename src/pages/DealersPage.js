@@ -37,6 +37,7 @@ function renderStars(rating) {
  * @returns {string}
  */
 function DealerCard(dealer, carCount) {
+  const logoFile = /^dealer-[1-3]$/.test(String(dealer.id)) ? `/images/dealers/${dealer.id}.svg` : '/icons/logo-autouz.svg';
   const verifiedBadge = dealer.verified
     ? `<span class="badge badge-success badge-sm gap-1">
          <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -49,6 +50,7 @@ function DealerCard(dealer, carCount) {
   return `
     <article data-dealer-card data-dealer-city="${escapeHtml(dealer.city || '')}" class="card bg-base-100 shadow-md hover:shadow-xl transition-shadow duration-200 border border-base-200">
       <div class="card-body p-5 gap-3">
+        <img src="${logoFile}" alt="Logotip: ${escapeHtml(dealer.name)}" class="w-16 h-16 rounded-xl object-contain bg-base-200 p-2" loading="lazy" onerror="this.onerror=null;this.src='/icons/logo-autouz.svg'" />
 
         <!-- Шапка: название + значок верификации -->
         <div class="flex items-start justify-between gap-2">
