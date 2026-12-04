@@ -409,3 +409,10 @@
   - В [index.html](index.html) добавлены PWA meta-теги (`mobile-web-app-capable`, `apple-mobile-web-app-capable`, `apple-mobile-web-app-status-bar-style`, `apple-mobile-web-app-title`) и `<link rel="apple-touch-icon" href="/icons/icon-192.svg" />`.
 - **Как проверено**:
   - Проверено соответствие иконок в `public/icons/`; ожидает локальной проверки `npm.cmd run build` и `npm.cmd run preview` (DevTools → Application → Manifest / Service Workers / Offline).
+
+### [T-213] Completed task
+- **Owner**: Islom
+- **Branch**: feat/islom-car-share-print
+- **Date**: 2026-12-04
+- **Changes**: Car detail share and print/PDF actions with print media styles.
+- **Verification**: npm run build passed.

@@ -1,4 +1,4 @@
-# 📋 Доска задач (Task Board) — AutoUz
+﻿# 📋 Доска задач (Task Board) — AutoUz
 
 **Обозначения статусов:**
 - `[ ]` — К выполнению (Todo)
@@ -67,7 +67,7 @@
   - *Ветка*: `feat/islom-loan-calculator` | *Файлы*: `src/components/cars/LoanCalculator.js`, `src/pages/CarDetailsPage.js`
 - [x] **T-212**: Гибридный блок видео-обзоров (`src/components/cars/CarVideoSection.js`): если у авто в `db.json` есть `videoReviews` (ссылки от автосалона на Instagram Reels / YouTube Shorts / TikTok) — рендерить embed/карточку с модальным плеером (`Modal.js`, `sanitizeUrl`), а если ссылок нет — показывать кнопки мгновенного поиска по модели (`brand + model`) в Instagram, TikTok и YouTube Shorts + подключение в `CarDetailsPage.js`.
   - *Ветка*: `feat/islom-video-reviews` | *Файлы*: `src/components/cars/CarVideoSection.js`, `src/pages/CarDetailsPage.js`
-- [ ] **T-213**: Кнопка «Поделиться» (`navigator.share` / `navigator.clipboard` + `'toast:show'`) и «Распечатать / PDF» (`window.print()` + `@media print` стили в `main.css`) на странице `src/pages/CarDetailsPage.js`.
+- [x] **T-213**: Кнопка «Поделиться» (`navigator.share` / `navigator.clipboard` + `'toast:show'`) и «Распечатать / PDF» (`window.print()` + `@media print` стили в `main.css`) на странице `src/pages/CarDetailsPage.js`.
   - *Ветка*: `feat/islom-car-share-print` | *Файлы*: `src/pages/CarDetailsPage.js`, `src/styles/main.css`
 
 ---
@@ -128,3 +128,4 @@
   - *Ветка*: `feat/akhmadjon-dealer-cabinet` | *Файлы*: `src/pages/DealerPage.js`, `src/components/dealer/DealerCarForm.js`, `src/app.js`
 - [ ] **T-315**: История и статус заявок клиента («Мои заявки»): при отправке заявки в `CheckoutPage.js` сохранять `id` заказа в `localStorage` (`autouz_my_orders`), а в `FavoritesPage.js` (или отдельной вкладке в `AuthPage.js`) показывать список отправленных клиентом заявок и их актуальный статус (`pending` / `confirmed` / `cancelled`) из `ordersService`.
   - *Ветка*: `feat/akhmadjon-my-orders` | *Файлы*: `src/pages/CheckoutPage.js`, `src/pages/FavoritesPage.js`
+
