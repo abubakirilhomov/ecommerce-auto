@@ -6,7 +6,7 @@ import {
   loadInitialData,
   MAX_COMPARE_ITEMS,
 } from '../core/store.js';
-import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
+import { escapeHtml, sanitizeImageSrc } from '../utils/sanitize.js';
 import { formatUzsPrice, formatUsdPrice, formatMileage } from '../utils/formatters.js';
 import { Loader } from '../components/ui/Loader.js';
 import { showToast } from '../components/ui/Toast.js';
@@ -16,9 +16,7 @@ const FALLBACK_CAR_IMAGE = '/images/car-placeholder.svg';
 
 function getSafeImageUrl(images) {
   const firstUrl = Array.isArray(images) && images.length > 0 ? images[0] : '';
-  return sanitizeUrl(String(firstUrl ?? ''), FALLBACK_CAR_IMAGE, {
-    allowedProtocols: ['http:', 'https:'],
-  });
+  return sanitizeImageSrc(String(firstUrl ?? ''), FALLBACK_CAR_IMAGE);
 }
 
 function renderFavoriteCard(car) {

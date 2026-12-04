@@ -12,7 +12,7 @@ import {
 import { CAR_PLACEHOLDER, CarCard, getFuelBadgeClass } from '../components/cars/CarCard.js';
 import { Modal, closeModal, openModal } from '../components/ui/Modal.js';
 import { formatMileage, formatUsdPrice, formatUzsPrice } from '../utils/formatters.js';
-import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
+import { escapeHtml, sanitizeImageSrc } from '../utils/sanitize.js';
 import { CarFilters } from '../components/cars/CarFilters.js';
 
 const PAGE_SIZE = 4;
@@ -28,9 +28,7 @@ function renderQuickViewModal(car, currency) {
   const safeId = escapeHtml(car?.id ?? '');
   const title = `${car?.brand || ''} ${car?.model || ''}`.trim() || 'Автомобиль';
   const rawImg = Array.isArray(car?.images) && car.images.length > 0 ? car.images[0] : '';
-  const imageUrl = sanitizeUrl(String(rawImg || ''), CAR_PLACEHOLDER, {
-    allowedProtocols: ['http:', 'https:'],
-  });
+  const imageUrl = sanitizeImageSrc(String(rawImg || ''), CAR_PLACEHOLDER);
   const isUzs = currency === 'UZS';
   const primaryPrice = isUzs ? formatUzsPrice(car?.priceUZS) : formatUsdPrice(car?.priceUSD);
   const secondaryPrice = isUzs ? formatUsdPrice(car?.priceUSD) : formatUzsPrice(car?.priceUZS);

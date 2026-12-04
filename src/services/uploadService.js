@@ -13,7 +13,13 @@ export const ALLOWED_IMAGE_MIME_TYPES = Object.freeze([
 ]);
 
 const TARGET_OUTPUT_MIME_TYPES = new Set(['image/jpeg', 'image/webp']);
+const ALLOWED_IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 const CAR_ANGLE_KEYS = ['front', 'right', 'back', 'left'];
+
+function getFileExtension(fileName) {
+  const match = String(fileName || '').trim().toLowerCase().match(/(\.[a-z0-9]+)$/);
+  return match ? match[1] : '';
+}
 
 /**
  * Проверяет выбранный файл изображения перед обработкой на клиенте.
@@ -33,6 +39,14 @@ export function validateImageFile(file, { maxBytes = MAX_UPLOAD_FILE_BYTES } = {
     return {
       valid: false,
       error: 'Разрешены только растровые фото JPG, PNG или WebP',
+    };
+  }
+
+  const extension = getFileExtension(file.name);
+  if (extension && !ALLOWED_IMAGE_EXTENSIONS.has(extension)) {
+    return {
+      valid: false,
+      error: 'Разрешены только файлы с расширением .jpg, .jpeg, .png или .webp',
     };
   }
 
@@ -229,8 +243,15 @@ export const uploadService = {
         const response = await fetch(`${API_URL}/api/upload`, { method: 'POST', body: formData });
         if (response.ok) {
           const payload = await response.json();
+          const serverMime = String(payload?.mimeType || '').trim().toLowerCase();
+          if (serverMime && !ALLOWED_IMAGE_MIME_TYPES.includes(serverMime)) {
+            throw new Error('Сервер вернул неподдерживаемый MIME-тип изображения');
+          }
           const url = sanitizeImageSrc(new URL(payload.url, API_URL).href, '');
-          if (url) return { url, width: 0, height: 0, mimeType: payload.mimeType || file.type };
+          if (url) return { url, width: 0, height: 0, mimeType: serverMime || file.type };
+        } else if (response.status === 400 || response.status === 413 || response.status === 415) {
+          const payload = await response.json().catch(() => null);
+          throw new Error(payload?.error || payload?.message || `Ошибка загрузки фото (${response.status})`);
         }
       } catch {
         // Express is unavailable; fall back to the json-server compatible data URL.
