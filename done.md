@@ -43,6 +43,16 @@
 - **Как проверено**:
   - `npm run build` выполнен успешно.
 
+### [T-303] Кабинет автосалона и управление заявками
+- **Исполнитель**: Ахмаджон
+- **Ветка**: `feat/akhmadjon-dealer-cabinet`
+- **Дата**: 2026-12-03
+- **Что сделано**:
+  - Созданы `src/pages/DealerPage.js` и `src/components/dealer/DealerCarForm.js`: дилер управляет только своими авто, загружает фото с четырёх сторон через `uploadService`, добавляет разрешённые ссылки Instagram/YouTube/TikTok и меняет статусы входящих заявок через `ordersService`.
+  - Маршрут `/dealer` подключён к кабинету. `CarCard` и `CarGallery` используют `sanitizeImageSrc`, чтобы безопасно показывать сжатые фото из `uploadService`.
+- **Как проверено**:
+  - `npm run build` и `git diff --check` выполнены успешно.
+
 ### [T-117] Статистика рынка и фильтр автосалонов по городу
 - **Исполнитель**: Амирхон
 - **Ветка**: `feat/amirkhon-market-stats`

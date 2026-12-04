@@ -11,7 +11,7 @@
  *   - formatUzsPrice, formatUsdPrice, formatMileage  из src/utils/formatters.js
  */
 
-import { escapeHtml, sanitizeUrl } from '../../utils/sanitize.js';
+import { escapeHtml, sanitizeImageSrc } from '../../utils/sanitize.js';
 import { formatUzsPrice, formatUsdPrice, formatMileage } from '../../utils/formatters.js';
 
 // ─────────────────────────────────────────────────────────────
@@ -50,9 +50,7 @@ export function getFuelBadgeClass(fuelType) {
  */
 function resolveImage(images) {
   const url = Array.isArray(images) && images.length > 0 ? images[0] : '';
-  return sanitizeUrl(String(url ?? ''), CAR_PLACEHOLDER, {
-    allowedProtocols: ['http:', 'https:'],
-  });
+  return sanitizeImageSrc(String(url ?? ''), CAR_PLACEHOLDER);
 }
 
 // ─────────────────────────────────────────────────────────────

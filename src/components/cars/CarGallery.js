@@ -5,7 +5,7 @@ import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import 'swiper/css/thumbs';
 
-import { escapeHtml, sanitizeUrl } from '../../utils/sanitize.js';
+import { escapeHtml, sanitizeImageSrc } from '../../utils/sanitize.js';
 import { CAR_PLACEHOLDER } from './CarCard.js';
 
 /**
@@ -19,11 +19,7 @@ function resolveGalleryImages(images) {
   }
 
   const sanitized = images
-    .map((url) =>
-      sanitizeUrl(String(url ?? ''), '', {
-        allowedProtocols: ['http:', 'https:'],
-      })
-    )
+    .map((url) => sanitizeImageSrc(String(url ?? ''), ''))
     .filter(Boolean);
 
   return sanitized.length > 0 ? sanitized : [CAR_PLACEHOLDER];
