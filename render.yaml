@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: autouz-backend
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix backend install
+    startCommand: npm --prefix backend start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DB_FILE
+        value: ../server/db.json
+      - key: UPLOAD_DIR
+        value: ./uploads
+      - key: MAX_UPLOAD_SIZE_MB
+        value: "10"
+      - key: CORS_ORIGIN
+        sync: false
