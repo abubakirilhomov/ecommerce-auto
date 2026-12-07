@@ -136,7 +136,7 @@
 
 > **Правило совместимости**: если `MONGODB_URI` или `CLOUDINARY_*` не заданы в `.env`, бэкенд продолжает работать локально на `server/db.json` и `backend/uploads/`.
 
-- [ ] **T-401 (Амирхон)**: Подключение **MongoDB Atlas** (`mongoose` в `backend/`): создать `backend/db/connect.js` и модели (`Car`, `Dealer`, `Order`, `User`, `Review` в `backend/models/`), скрипт `backend/seed.js` для переноса `server/db.json` в MongoDB, и перевести CRUD `/cars`, `/dealers`, `/orders`, `/users` в `backend/server.js` на MongoDB (с fallback на `db.json` при пустом `MONGODB_URI`).
+- [x] **T-401 (Амирхон)**: Подключение **MongoDB Atlas** (`mongoose` в `backend/`): создать `backend/db/connect.js` и модели (`Car`, `Dealer`, `Order`, `User`, `Review` в `backend/models/`), скрипт `backend/seed.js` для переноса `server/db.json` в MongoDB, и перевести CRUD `/cars`, `/dealers`, `/orders`, `/users` в `backend/server.js` на MongoDB (с fallback на `db.json` при пустом `MONGODB_URI`).
   - *Ветка*: `feat/amirkhon-mongodb-models` | *Файлы*: `backend/package.json`, `backend/db/connect.js`, `backend/models/*`, `backend/seed.js`, `backend/server.js`
 - [ ] **T-402 (Абдуллох)**: Настоящая **JWT-авторизация** и защита API: подключить `bcryptjs`, `jsonwebtoken` и `express-rate-limit` в `backend/`; добавить `POST /api/auth/register` и `POST /api/auth/login`, middleware `requireAuth` и `requireDealer` на `POST/PATCH/DELETE /cars` и `PATCH /orders`; обновить `src/services/authService.js` и `src/services/apiClient.js` (отправка заголовка `Authorization: Bearer <token>`).
   - *Ветка*: `feat/abdulloh-jwt-auth` | *Файлы*: `backend/middleware/auth.js`, `backend/server.js`, `src/services/authService.js`, `src/services/apiClient.js`

@@ -21,6 +21,19 @@
 
 ## 🏆 Выполненные задачи
 
+### [T-401] MongoDB/Mongoose backend с JSON fallback и seed
+- **Исполнитель**: Амирхон
+- **Ветка**: `feat/amirkhon-mongodb-models`
+- **Дата**: 2026-12-07
+- **Что сделано**:
+  - Добавлены `mongoose`, `backend/db/connect.js` и модели `Car`, `Dealer`, `Order`, `User`, `Review` в `backend/models/`.
+  - CRUD `/cars`, `/dealers`, `/orders`, `/users` теперь работает через MongoDB при заданном `MONGODB_URI`, сохраняя прежние JSON-файловые операции при пустом URI.
+  - Добавлен `backend/seed.js` и команда `npm --prefix backend run seed`; перенос повторно запускаем и обновляет записи по `id`.
+- **Как проверено**:
+  - `npm run build`, `node --check` для backend-файлов и `git diff --check` выполнены успешно.
+  - На отдельной копии `db.json` вручную проверены чтение коллекций и POST/PATCH/PUT/DELETE в режиме JSON fallback; Mongoose-модели загружены и проверены по именам коллекций.
+  - Atlas-подключение и seed в удалённую БД не запускались, так как `MONGODB_URI` не настроен в окружении.
+
 ### [T-121] Express-бэкенд и загрузка фотографий
 - **Исполнитель**: Амирхон
 - **Ветка**: `feat/amirkhon-express-backend`

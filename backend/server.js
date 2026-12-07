@@ -6,6 +6,8 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { connectDatabase } from './db/connect.js';
+import { Car, Dealer, Order, User } from './models/index.js';
 
 const BACKEND_DIR = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.join(BACKEND_DIR, '.env') });
@@ -16,6 +18,7 @@ const DB_FILE = path.resolve(BACKEND_DIR, process.env.DB_FILE || '../server/db.j
 const UPLOAD_DIR = path.resolve(BACKEND_DIR, process.env.UPLOAD_DIR || './uploads');
 const MAX_UPLOAD_SIZE_MB = Math.max(1, Number(process.env.MAX_UPLOAD_SIZE_MB) || 10);
 const COLLECTIONS = ['cars', 'dealers', 'orders', 'users'];
+const COLLECTION_MODELS = { cars: Car, dealers: Dealer, orders: Order, users: User };
 const IMAGE_EXTENSIONS = new Map([
   ['image/jpeg', '.jpg'],
   ['image/png', '.png'],
@@ -24,6 +27,7 @@ const IMAGE_EXTENSIONS = new Map([
 
 const app = express();
 let writeQueue = Promise.resolve();
+let isMongoDatabaseActive = false;
 
 function createHttpError(status, message) {
   const error = new Error(message);
@@ -68,6 +72,105 @@ function updateDatabase(mutator) {
 
   writeQueue = operation.catch(() => {});
   return operation;
+}
+
+function toApiRecord(record) {
+  const plainRecord = record?.toObject ? record.toObject() : { ...record };
+  delete plainRecord._id;
+  delete plainRecord.__v;
+  return plainRecord;
+}
+
+function cleanInputRecord(record) {
+  const { _id: _ignoredMongoId, __v: _ignoredVersion, ...cleanRecord } = record;
+  return cleanRecord;
+}
+
+async function listCollection(collection) {
+  if (!isMongoDatabaseActive) {
+    const database = await readDatabase();
+    return database[collection];
+  }
+  const Model = COLLECTION_MODELS[collection];
+  const records = await Model.find({}).lean();
+  return records.map(toApiRecord);
+}
+
+async function findCollectionRecord(collection, id) {
+  if (!isMongoDatabaseActive) {
+    const database = await readDatabase();
+    return database[collection].find((record) => String(record.id) === id) || null;
+  }
+  const record = await COLLECTION_MODELS[collection].findOne({ id }).lean();
+  return record ? toApiRecord(record) : null;
+}
+
+async function createCollectionRecord(collection, input) {
+  const record = { ...cleanInputRecord(input), id: String(input.id || randomUUID()) };
+  if (!isMongoDatabaseActive) {
+    return updateDatabase((database) => {
+      if (database[collection].some((item) => String(item.id) === record.id)) {
+        throw createHttpError(409, `${collection} record already exists`);
+      }
+      database[collection].push(record);
+      return record;
+    });
+  }
+
+  const Model = COLLECTION_MODELS[collection];
+  if (await Model.exists({ id: record.id })) throw createHttpError(409, `${collection} record already exists`);
+  return toApiRecord(await Model.create(record));
+}
+
+async function updateCollectionRecord(collection, id, patch) {
+  const safePatch = cleanInputRecord(patch);
+  delete safePatch.id;
+  if (!isMongoDatabaseActive) {
+    return updateDatabase((database) => {
+      const record = database[collection].find((item) => String(item.id) === id);
+      if (!record) throw createHttpError(404, `${collection} record not found`);
+      Object.assign(record, safePatch);
+      return record;
+    });
+  }
+
+  const record = await COLLECTION_MODELS[collection]
+    .findOneAndUpdate({ id }, { $set: safePatch }, { new: true, runValidators: true })
+    .lean();
+  if (!record) throw createHttpError(404, `${collection} record not found`);
+  return toApiRecord(record);
+}
+
+async function replaceCollectionRecord(collection, id, replacement) {
+  const recordData = { ...cleanInputRecord(replacement), id };
+  if (!isMongoDatabaseActive) {
+    return updateDatabase((database) => {
+      const index = database[collection].findIndex((item) => String(item.id) === id);
+      if (index < 0) throw createHttpError(404, `${collection} record not found`);
+      database[collection][index] = recordData;
+      return recordData;
+    });
+  }
+
+  const record = await COLLECTION_MODELS[collection]
+    .findOneAndReplace({ id }, recordData, { new: true, runValidators: true })
+    .lean();
+  if (!record) throw createHttpError(404, `${collection} record not found`);
+  return toApiRecord(record);
+}
+
+async function deleteCollectionRecord(collection, id) {
+  if (!isMongoDatabaseActive) {
+    return updateDatabase((database) => {
+      const index = database[collection].findIndex((item) => String(item.id) === id);
+      if (index < 0) throw createHttpError(404, `${collection} record not found`);
+      return database[collection].splice(index, 1)[0];
+    });
+  }
+
+  const record = await COLLECTION_MODELS[collection].findOneAndDelete({ id }).lean();
+  if (!record) throw createHttpError(404, `${collection} record not found`);
+  return toApiRecord(record);
 }
 
 function valuesForSearch(value) {
@@ -169,8 +272,8 @@ app.get('/health', (_request, response) => {
 for (const collection of COLLECTIONS) {
   app.get(`/${collection}`, async (request, response, next) => {
     try {
-      const database = await readDatabase();
-      response.json(selectRecords(database[collection], new URLSearchParams(request.query)));
+      const records = await listCollection(collection);
+      response.json(selectRecords(records, new URLSearchParams(request.query)));
     } catch (error) {
       next(error);
     }
@@ -178,8 +281,7 @@ for (const collection of COLLECTIONS) {
 
   app.get(`/${collection}/:id`, async (request, response, next) => {
     try {
-      const database = await readDatabase();
-      const record = database[collection].find((item) => String(item.id) === request.params.id);
+      const record = await findCollectionRecord(collection, String(request.params.id));
       if (!record) throw createHttpError(404, `${collection} record not found`);
       response.json(record);
     } catch (error) {
@@ -190,14 +292,7 @@ for (const collection of COLLECTIONS) {
   app.post(`/${collection}`, async (request, response, next) => {
     try {
       const input = parseRecord(request.body);
-      const created = await updateDatabase((database) => {
-        const record = { ...input, id: String(input.id || randomUUID()) };
-        if (database[collection].some((item) => String(item.id) === record.id)) {
-          throw createHttpError(409, `${collection} record already exists`);
-        }
-        database[collection].push(record);
-        return record;
-      });
+      const created = await createCollectionRecord(collection, input);
       response.status(201).json(created);
     } catch (error) {
       next(error);
@@ -207,13 +302,7 @@ for (const collection of COLLECTIONS) {
   app.patch(`/${collection}/:id`, async (request, response, next) => {
     try {
       const patch = parseRecord(request.body);
-      const updated = await updateDatabase((database) => {
-        const record = database[collection].find((item) => String(item.id) === request.params.id);
-        if (!record) throw createHttpError(404, `${collection} record not found`);
-        const { id: _ignoredId, ...safePatch } = patch;
-        Object.assign(record, safePatch);
-        return record;
-      });
+      const updated = await updateCollectionRecord(collection, String(request.params.id), patch);
       response.json(updated);
     } catch (error) {
       next(error);
@@ -223,13 +312,7 @@ for (const collection of COLLECTIONS) {
   app.put(`/${collection}/:id`, async (request, response, next) => {
     try {
       const replacement = parseRecord(request.body);
-      const updated = await updateDatabase((database) => {
-        const index = database[collection].findIndex((item) => String(item.id) === request.params.id);
-        if (index < 0) throw createHttpError(404, `${collection} record not found`);
-        const record = { ...replacement, id: request.params.id };
-        database[collection][index] = record;
-        return record;
-      });
+      const updated = await replaceCollectionRecord(collection, String(request.params.id), replacement);
       response.json(updated);
     } catch (error) {
       next(error);
@@ -238,11 +321,7 @@ for (const collection of COLLECTIONS) {
 
   app.delete(`/${collection}/:id`, async (request, response, next) => {
     try {
-      const deleted = await updateDatabase((database) => {
-        const index = database[collection].findIndex((item) => String(item.id) === request.params.id);
-        if (index < 0) throw createHttpError(404, `${collection} record not found`);
-        return database[collection].splice(index, 1)[0];
-      });
+      const deleted = await deleteCollectionRecord(collection, String(request.params.id));
       response.json(deleted);
     } catch (error) {
       next(error);
@@ -319,22 +398,28 @@ app.use((_request, _response, next) => next(createHttpError(404, 'Route not foun
 app.use((error, _request, response, _next) => {
   const status = error instanceof multer.MulterError
     ? (error.code === 'LIMIT_FILE_SIZE' ? 413 : 400)
-    : (Number(error.status) || 500);
+    : (Number(error.status)
+      || (error.code === 11000 ? 409 : 0)
+      || (error.name === 'ValidationError' || error.name === 'CastError' ? 400 : 500));
   response.status(status).json({ error: status >= 500 ? 'Internal server error' : error.message });
 });
 
 export async function startServer() {
-  await mkdir(path.dirname(DB_FILE), { recursive: true });
+  isMongoDatabaseActive = await connectDatabase();
   await mkdir(UPLOAD_DIR, { recursive: true });
-  try {
-    await readFile(DB_FILE, 'utf8');
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-    await writeFile(DB_FILE, `${JSON.stringify(createEmptyDatabase(), null, 2)}\n`, 'utf8');
+  if (!isMongoDatabaseActive) {
+    await mkdir(path.dirname(DB_FILE), { recursive: true });
+    try {
+      await readFile(DB_FILE, 'utf8');
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      await writeFile(DB_FILE, `${JSON.stringify(createEmptyDatabase(), null, 2)}\n`, 'utf8');
+    }
   }
 
   return app.listen(PORT, HOST, () => {
-    process.stdout.write(`AutoUz Express API is running at http://${HOST}:${PORT}\n`);
+    const databaseName = isMongoDatabaseActive ? 'MongoDB' : 'server/db.json';
+    process.stdout.write(`AutoUz Express API is running at http://${HOST}:${PORT} (${databaseName})\n`);
   });
 }
 
